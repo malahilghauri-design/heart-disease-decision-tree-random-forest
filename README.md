@@ -46,3 +46,14 @@ sourced from Kaggle: [Heart Disease Data](https://www.kaggle.com/datasets/redwan
   to this dataset size.
 
 ## Repository Structure
+├── notebook.ipynb # Full training and evaluation pipeline
+└── results/
+├── results.csv # Accuracy/F1 scores for both models
+└── model_comparison.png # Visual comparison chart
+
+
+## How to Reproduce
+
+1. Download the dataset from [Kaggle](https://www.kaggle.com/datasets/redwankarimsony/heart-disease-data)
+2. Run `notebook.ipynb` end-to-end
+3. Results and chart will be regenerated automatically
