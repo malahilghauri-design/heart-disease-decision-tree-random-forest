@@ -37,6 +37,9 @@ sourced from Kaggle: [Heart Disease Data](https://www.kaggle.com/datasets/redwan
 ![Model Comparison](results/model_comparison.png)
 
 ## Key Findings
+- **Multi-seed validation (10 seeds)**: Random Forest averaged 79.4% accuracy (±1.92% std)
+  vs Decision Tree's 71.9% (±4.94% std) — confirming Random Forest is both more
+  accurate AND more stable across different data splits.
 
 - Random Forest outperformed the single Decision Tree by **+3.8% accuracy**
   and **+4.0% F1 score**, confirming that ensemble methods reduce overfitting
