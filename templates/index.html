@@ -14,15 +14,22 @@
     --muted: #5b6b70;
     --page: #eef4f6;
     --line: #dce6e9;
+    --red: #c0392b;
+    --red-soft: #fef2f2;
+    --red-line: #f5c6c0;
+    --green: #1e8449;
+    --green-soft: #f0fdf4;
+    --green-line: #bbe6c8;
+    --amber-bg: #fff8e1;
+    --amber-line: #f0d060;
   }
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         max-width: 780px; margin: 2rem auto; padding: 0 1rem;
+         max-width: 860px; margin: 2rem auto; padding: 0 1rem;
          color: var(--ink); line-height: 1.55; background: var(--page); }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px;
           box-shadow: 0 2px 10px rgba(15, 42, 46, 0.06);
           padding: 1.4rem 1.5rem; margin-bottom: 1.25rem; }
-  header.card { border-top: 6px solid var(--teal); padding-top: 1.2rem; }
   h1 { font-size: 1.7rem; margin: 0 0 0.35rem; letter-spacing: -0.01em; }
   h2 { font-size: 1.15rem; margin: 0 0 0.9rem; }
   h3 { font-size: 1rem; margin: 1.1rem 0 0.5rem; }
@@ -31,64 +38,162 @@
            letter-spacing: 0.02em; color: var(--teal-dark);
            background: var(--teal-soft); border: 1px solid #bfe3e1;
            border-radius: 999px; padding: 0.2rem 0.7rem; margin-top: 0.7rem; }
+  .fade { opacity: 0; animation: fadeUp 0.6s ease forwards;
+          animation-delay: var(--d, 0s); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  .hero { display: flex; gap: 1.1rem; align-items: center;
+          border-top: 6px solid var(--teal); padding-top: 1.2rem;
+          background: linear-gradient(135deg, #e6f4f3 0%, #ffffff 55%); }
+  .hero-icon { flex: 0 0 auto; width: 72px; height: 72px; }
+  .hero-svg { width: 72px; height: 72px; display: block; }
+  .hero-svg .heart { fill: #cdeeea; stroke: var(--teal); stroke-width: 2; }
+  .hero-svg .ecg { fill: none; stroke: var(--teal-dark); stroke-width: 2.5;
+                   stroke-linecap: round; stroke-linejoin: round;
+                   stroke-dasharray: 90; stroke-dashoffset: 90;
+                   animation: ecg 2.4s linear infinite; }
+  @keyframes ecg {
+    0% { stroke-dashoffset: 90; }
+    55% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -90; }
+  }
   form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1.2rem; }
   label { display: block; font-weight: 600; font-size: 0.9rem; }
   input, select { width: 100%; padding: 0.55rem 0.65rem; margin-top: 0.3rem;
                   border: 1px solid #c3d2d6; border-radius: 8px; font-size: 1rem;
-                  background: #fff; color: var(--ink); }
+                  background: #fff; color: var(--ink);
+                  transition: border-color 0.15s ease, box-shadow 0.15s ease; }
   input:focus, select:focus { outline: none; border-color: var(--teal);
                   box-shadow: 0 0 0 3px rgba(13, 122, 122, 0.18); }
   .full { grid-column: 1 / -1; }
   button { padding: 0.7rem 1.2rem; font-size: 1rem; border-radius: 8px;
            border: 1px solid var(--teal); background: var(--teal); color: #fff;
-           cursor: pointer; font-weight: 600; }
-  button:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+           cursor: pointer; font-weight: 600;
+           transition: background 0.15s ease, transform 0.15s ease,
+                       box-shadow 0.15s ease; }
+  button:hover { background: var(--teal-dark); border-color: var(--teal-dark);
+                 transform: translateY(-1px);
+                 box-shadow: 0 4px 12px rgba(13, 122, 122, 0.25); }
   button.ghost { background: #fff; color: var(--teal); }
   button.ghost:hover { background: var(--teal-soft); }
   button.primary { width: 100%; }
   .examples { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-  .result { margin-top: 0; padding: 1.4rem 1.5rem; border-radius: 14px;
+  .result { margin-top: 0; padding: 1.4rem 1.5rem; border-radius: 16px;
             border: 1px solid var(--line); background: #fff;
             box-shadow: 0 2px 10px rgba(15, 42, 46, 0.06); }
-  .result.high { border-left: 6px solid #c0392b; }
-  .result.low { border-left: 6px solid #1e8449; }
+  .result.high { border-left: 6px solid var(--red); }
+  .result.low { border-left: 6px solid var(--green); }
+  .result-top { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+  .gauge-wrap { position: relative; width: 220px; height: 220px; flex: 0 0 auto; }
+  .gauge { width: 100%; height: 100%; display: block; }
+  .gauge-track { fill: none; stroke: #e2e8f0; stroke-width: 14; }
+  .gauge-arc { fill: none; stroke-width: 14; stroke-linecap: round; }
+  .arc-high { stroke: var(--red); }
+  .arc-low { stroke: var(--green); }
+  .gauge-center { position: absolute; inset: 0; display: flex;
+                  flex-direction: column; align-items: center;
+                  justify-content: center; text-align: center; }
+  .gauge-num { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+  .gauge-pct { font-size: 1.3rem; font-weight: 700; color: var(--muted); }
+  .gauge-sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
+  .result-info { flex: 1 1 260px; min-width: 240px; }
   .risk-pill { display: inline-block; font-size: 1.05rem; font-weight: 800;
                border-radius: 999px; padding: 0.35rem 0.95rem; margin: 0; }
-  .risk-high { color: #7b1f16; background: #fef2f2; border: 1px solid #f5c6c0; }
-  .risk-low { color: #14532d; background: #f0fdf4; border: 1px solid #bbe6c8; }
-  .prob { font-size: 2.4rem; font-weight: 800; line-height: 1.1; margin: 0.7rem 0 0.4rem; }
-  .prob small { font-size: 1rem; font-weight: 600; color: var(--muted); }
+  .risk-high { color: #7b1f16; background: var(--red-soft); border: 1px solid var(--red-line); }
+  .risk-low { color: #14532d; background: var(--green-soft); border: 1px solid var(--green-line); }
+  .result-note { margin: 0.7rem 0 0; font-size: 0.98rem; }
   .bar { height: 14px; background: #e2e8f0; border-radius: 7px; overflow: hidden; }
   .bar > div { height: 100%; background: var(--teal); }
   .error { color: #9b2c2c; font-weight: 600; }
   .note { font-size: 0.85rem; color: var(--muted); }
-  .disclaimer { font-size: 0.88rem; background: #fff8e1; border: 1px solid #f0d060;
+  .disclaimer { font-size: 0.88rem; background: var(--amber-bg); border: 1px solid var(--amber-line);
                 border-radius: 12px; padding: 0.9rem 1rem; margin-top: 0; }
+  .table-wrap { overflow-x: auto; }
   table { border-collapse: collapse; margin-top: 0.5rem; width: 100%; }
   td, th { border: 1px solid #e3e8ea; padding: 0.45rem 0.65rem; text-align: left; font-size: 0.9rem; }
   th { background: #f4f8f9; }
   tbody tr:nth-child(even) td { background: #f8fbfb; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-top: 0.6rem; }
   .stat { background: #f4f8f9; border: 1px solid var(--line); border-radius: 10px;
-          padding: 0.7rem 0.8rem; text-align: center; }
+          padding: 0.7rem 0.8rem; text-align: center;
+          transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  .stat:hover { transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(15, 42, 46, 0.10); }
   .stat .value { font-size: 1.35rem; font-weight: 800; color: var(--teal-dark); }
   .stat .label { font-size: 0.85rem; font-weight: 700; }
   .stat .caption { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; line-height: 1.35; }
   .wbar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; min-width: 90px; }
-  .wbar > div { height: 100%; background: var(--teal); }
+  .wfill { height: 100%; background: var(--teal);
+           animation: grow 1s ease-out both; animation-delay: 0.25s; }
+  @keyframes grow { from { width: 0; } }
   .weight-cell { white-space: nowrap; }
+  .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 0.4rem; }
+  .cmp-chart h3 { margin-top: 0; }
+  .cmp-row { display: grid; grid-template-columns: 118px 1fr 62px; gap: 0.6rem;
+             align-items: center; padding: 0.45rem 0.55rem; border-radius: 8px;
+             transition: transform 0.15s ease, background 0.15s ease; }
+  .cmp-row:hover { transform: translateY(-1px); background: #f8fbfb; }
+  .cmp-row.served-row { background: var(--teal-soft); }
+  .cmp-name { font-size: 0.88rem; font-weight: 600; }
+  .cmp-track { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+  .cmp-fill { height: 100%; background: var(--teal); border-radius: 6px;
+              animation: grow 1s ease-out both; animation-delay: 0.3s; }
+  .cmp-fill.served-fill { background: var(--teal-dark); }
+  .cmp-val { font-size: 0.88rem; font-weight: 700; text-align: right; }
+  .served-tag { display: inline-block; font-size: 0.68rem; font-weight: 800;
+                letter-spacing: 0.04em; color: #fff; background: var(--teal-dark);
+                border-radius: 999px; padding: 0.08rem 0.45rem; margin-left: 0.35rem;
+                vertical-align: 0.1rem; }
+  .journey { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .journey li { position: relative; padding: 0 0 1.1rem 3rem;
+                transition: transform 0.15s ease; }
+  .journey li:hover { transform: translateX(4px); }
+  .journey li::before { content: counter(step); counter-increment: step;
+                position: absolute; left: 0; top: 0; width: 2rem; height: 2rem;
+                border-radius: 50%; background: var(--teal); color: #fff;
+                font-weight: 800; font-size: 0.95rem;
+                display: flex; align-items: center; justify-content: center; }
+  .journey li::after { content: ""; position: absolute; left: 0.95rem;
+                top: 2.1rem; bottom: 0.1rem; width: 2px; background: #bfe3e1; }
+  .journey li:last-child::after { display: none; }
+  .journey li:last-child { padding-bottom: 0; }
+  .journey strong { display: block; font-size: 0.98rem; }
+  .journey p { margin: 0.15rem 0 0; font-size: 0.9rem; color: var(--muted); }
+  @media (max-width: 640px) {
+    form { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .cmp-grid { grid-template-columns: 1fr; }
+    .hero { flex-direction: column; align-items: flex-start; }
+    .result-top { flex-direction: column; }
+    .gauge-wrap { width: 200px; height: 200px; }
+    .cmp-row { grid-template-columns: 96px 1fr 58px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .fade { opacity: 1 !important; }
+  }
 </style>
 </head>
 <body>
-<header class="card">
-  <h1>Heart Disease Risk Check</h1>
-  <p class="sub">A {{ model_name }} model trained on the UCI Heart Disease dataset
-  (920 patients). Enter 10 routine clinical measurements and get a risk
-  estimate with a plain-language explanation.</p>
-  <span class="badge">Screening aid &middot; not a diagnosis</span>
+<header class="card hero fade">
+  <div class="hero-icon">
+    <svg class="hero-svg" viewBox="0 0 72 72" aria-hidden="true">
+      <path class="heart" d="M36 62 C20 50 10 40 10 28 C10 18 18 12 26 12 C31 12 35 15 36 18 C37 15 41 12 46 12 C54 12 62 18 62 28 C62 40 52 50 36 62 Z" />
+      <polyline class="ecg" points="14,36 26,36 30,26 36,46 40,32 44,36 58,36" />
+    </svg>
+  </div>
+  <div>
+    <h1>Heart Disease Risk Check</h1>
+    <p class="sub">A {{ model_name }} model trained on the UCI Heart Disease dataset
+    (920 patients). Enter 10 routine clinical measurements and get a risk
+    estimate with a plain-language explanation.</p>
+    <span class="badge">Screening aid &middot; not a diagnosis</span>
+  </div>
 </header>
 
-<div class="card">
+<div class="card fade" style="--d: 0.08s">
   <h2>Patient measurements</h2>
   <p class="examples">
     <button type="button" class="ghost" onclick="fillExample('higher')">Load example: higher-risk patient</button>
@@ -146,22 +251,37 @@
 </div>
 
 {% if result %}
-<div class="result {% if result.risk == 'Higher risk' %}high{% else %}low{% endif %}">
-  <p class="risk-pill {% if result.risk == 'Higher risk' %}risk-high{% else %}risk-low{% endif %}">{{ result.risk }}</p>
-  <p class="prob">{{ result.proba }}% <small>estimated probability of heart disease</small></p>
-  <div class="bar"><div style="width: {{ result.proba }}%"></div></div>
+<div class="result {% if result.risk == 'Higher risk' %}high{% else %}low{% endif %} fade" style="--d: 0.12s">
+  <div class="result-top">
+    <div class="gauge-wrap">
+      <svg class="gauge" viewBox="0 0 200 200" role="img" aria-label="Risk gauge">
+        <circle class="gauge-track" cx="100" cy="100" r="84"></circle>
+        <circle id="gauge-arc" class="gauge-arc {% if result.risk == 'Higher risk' %}arc-high{% else %}arc-low{% endif %}" cx="100" cy="100" r="84" stroke-dasharray="527.8" stroke-dashoffset="{{ (527.8 * (1 - result.proba / 100)) | round(1) }}" transform="rotate(-90 100 100)"></circle>
+      </svg>
+      <div class="gauge-center">
+        <div><span class="gauge-num" id="gauge-num" data-target="{{ result.proba }}">{{ result.proba }}</span><span class="gauge-pct">%</span></div>
+        <div class="gauge-sub">estimated probability</div>
+      </div>
+    </div>
+    <div class="result-info">
+      <p class="risk-pill {% if result.risk == 'Higher risk' %}risk-high{% else %}risk-low{% endif %}">{{ result.risk }}</p>
+      <p class="result-note">Estimated probability of heart disease, from the 10 measurements above.</p>
+      <p class="note">On 184 held-out patients this model was correct
+      {{ result.accuracy }}% of the time, so about 1 in 5 predictions is wrong.
+      A "higher risk" result means "get checked", not "you have heart disease".</p>
+    </div>
+  </div>
   <h3>What drove this result</h3>
   <p class="note">The three measurements the model weighs most, with this
   patient's values:</p>
+  <div class="table-wrap">
   <table>
-    <tr><th>Measurement</th><th>This patient</th><th>Weight in model</th></tr>
+    <tr><th>Measurement</th><th>This patient</th><th>Weight in model</th><th></th></tr>
     {% for item in result.explanation %}
-    <tr><td>{{ item.label }}</td><td>{{ item.value }}</td><td>{{ item.weight }}%</td></tr>
+    <tr><td>{{ item.label }}</td><td>{{ item.value }}</td><td>{{ item.weight }}%</td><td><div class="wbar"><div class="wfill" style="width: {{ item.weight }}%"></div></div></td></tr>
     {% endfor %}
   </table>
-  <p class="note">On 184 held-out patients this model was correct
-  {{ result.accuracy }}% of the time, so about 1 in 5 predictions is wrong.
-  A "higher risk" result means "get checked", not "you have heart disease".</p>
+  </div>
   <h3>Measured performance (184 held-out patients)</h3>
   <div class="stats">
     <div class="stat"><div class="value">{{ result.roc_auc }}</div><div class="label">ROC-AUC</div><div class="caption">How well the model ranks diseased patients above healthy ones</div></div>
@@ -171,7 +291,7 @@
 </div>
 {% endif %}
 
-<div class="disclaimer">
+<div class="disclaimer fade" style="--d: 0.16s">
   <strong>Important:</strong> this is a screening aid built for a hackathon
   demonstration. It is not a diagnosis and must not replace a doctor.
   The model was trained on 920 patients from four hospitals in the 1980s
@@ -179,7 +299,82 @@
   Pakistani patients.
 </div>
 
-<div class="card">
+<div class="card fade" style="--d: 0.2s">
+  <h2>How the models compare</h2>
+  <p class="sub">Same test, same 184 held-out patients, single split, seed 42.</p>
+  <div class="cmp-grid">
+    <div class="cmp-chart">
+      <h3>Accuracy</h3>
+      <div class="cmp-row">
+        <span class="cmp-name">Decision Tree</span>
+        <div class="cmp-track"><div class="cmp-fill" style="width: 77.17%"></div></div>
+        <span class="cmp-val">77.17%</span>
+      </div>
+      <div class="cmp-row served-row">
+        <span class="cmp-name">Random Forest<span class="served-tag">SERVED</span></span>
+        <div class="cmp-track"><div class="cmp-fill served-fill" style="width: 79.89%"></div></div>
+        <span class="cmp-val">79.89%</span>
+      </div>
+      <div class="cmp-row">
+        <span class="cmp-name">Gradient Boosting</span>
+        <div class="cmp-track"><div class="cmp-fill" style="width: 82.61%"></div></div>
+        <span class="cmp-val">82.61%</span>
+      </div>
+    </div>
+    <div class="cmp-chart">
+      <h3>ROC-AUC</h3>
+      <div class="cmp-row">
+        <span class="cmp-name">Decision Tree</span>
+        <div class="cmp-track"><div class="cmp-fill" style="width: 76.8%"></div></div>
+        <span class="cmp-val">0.768</span>
+      </div>
+      <div class="cmp-row served-row">
+        <span class="cmp-name">Random Forest<span class="served-tag">SERVED</span></span>
+        <div class="cmp-track"><div class="cmp-fill served-fill" style="width: 90.2%"></div></div>
+        <span class="cmp-val">0.902</span>
+      </div>
+      <div class="cmp-row">
+        <span class="cmp-name">Gradient Boosting</span>
+        <div class="cmp-track"><div class="cmp-fill" style="width: 89.2%"></div></div>
+        <span class="cmp-val">0.892</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Why Random Forest serves: Gradient Boosting won the single split
+  (82.61% vs 79.89%), but across 10 random seeds it tied Random Forest
+  (78.75% vs 78.42%), so the steadier model serves the predictions.
+  Tuned Random Forest reached 80.43% accuracy and 0.908 ROC-AUC on the same split.</p>
+  <p class="note">Across 10 random seeds: Decision Tree 72.55% &plusmn; 5.35%,
+  Random Forest 78.42% &plusmn; 1.64%, Gradient Boosting 78.75% &plusmn; 1.76%.</p>
+</div>
+
+<div class="card fade" style="--d: 0.24s">
+  <h2>How it was built</h2>
+  <ol class="journey">
+    <li>
+      <strong>Hardcoded mock</strong>
+      <p>The first version returned fixed outputs. It looked like AI, but it was not.</p>
+    </li>
+    <li>
+      <strong>Rebuilt on real data</strong>
+      <p>920 patients from the public UCI Heart Disease dataset, split 80/20, seed 42.</p>
+    </li>
+    <li>
+      <strong>Three models tested</strong>
+      <p>Decision Tree, Random Forest and Gradient Boosting, all measured on 184 held-out patients.</p>
+    </li>
+    <li>
+      <strong>Honest 10-seed check</strong>
+      <p>The single-split winner tied across 10 seeds, so the steadier model serves the predictions.</p>
+    </li>
+    <li>
+      <strong>Live and measurable</strong>
+      <p>Deployed with the served model, the measured metrics and the explanation on every result.</p>
+    </li>
+  </ol>
+</div>
+
+<div class="card fade" style="--d: 0.28s">
   <p class="note">How it works: {{ model_blurb }}, trained on 736 patients
   and tested on 184 held-out patients (80/20 split, seed 42). Held-out
   accuracy {{ metrics.accuracy }}%, F1 {{ metrics.f1 }}%, ROC-AUC
@@ -191,12 +386,14 @@
   <h3>What the model weighs most</h3>
   <p class="note">Feature importances from the served model itself
   (share of total decision weight):</p>
+  <div class="table-wrap">
   <table>
     <tr><th>Measurement</th><th>Weight</th><th></th></tr>
     {% for item in importances %}
-    <tr><td>{{ item.label }}</td><td class="weight-cell">{{ item.weight }}%</td><td><div class="wbar"><div style="width: {{ item.weight }}%"></div></div></td></tr>
+    <tr><td>{{ item.label }}</td><td class="weight-cell">{{ item.weight }}%</td><td><div class="wbar"><div class="wfill" style="width: {{ item.weight }}%"></div></div></td></tr>
     {% endfor %}
   </table>
+  </div>
 </div>
 
 <script>
@@ -209,6 +406,33 @@ function fillExample(which) {
     if (field) field.value = ex[key];
   }
 }
+(function () {
+  var num = document.getElementById('gauge-num');
+  var arc = document.getElementById('gauge-arc');
+  if (!num || !arc) return;
+  var target = parseFloat(num.getAttribute('data-target')) || 0;
+  var C = 2 * Math.PI * 84;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  arc.style.strokeDasharray = C.toFixed(1);
+  if (reduce) {
+    num.textContent = target.toFixed(1);
+    arc.style.strokeDashoffset = (C * (1 - target / 100)).toFixed(1);
+    return;
+  }
+  arc.style.strokeDashoffset = C.toFixed(1);
+  var start = null;
+  var dur = 1300;
+  function step(ts) {
+    if (start === null) start = ts;
+    var t = Math.min((ts - start) / dur, 1);
+    var e = 1 - Math.pow(1 - t, 3);
+    var val = target * e;
+    num.textContent = val.toFixed(1);
+    arc.style.strokeDashoffset = (C * (1 - val / 100)).toFixed(1);
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
 </script>
 </body>
 </html>
