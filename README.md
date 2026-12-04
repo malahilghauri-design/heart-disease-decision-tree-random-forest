@@ -20,7 +20,7 @@ plain-language explanation of what drove the result. The app serves
 `model.pkl`, the exact Random Forest evaluated below, not a retrained one.
 
 ## Author
-Malahil Ghauri — The Islamia University of Bahawalpur
+Malahil Ghauri, The Islamia University of Bahawalpur
 
 ## Dataset
 UCI Heart Disease Dataset (920 records, 10 features after preprocessing).
@@ -63,7 +63,7 @@ specificity is the share of healthy patients correctly cleared.
 | Random Forest (Tuned) | 80.43% | 82.86% | 0.908 | 85.29% | 74.39% | 61 / 21 / 15 / 87 |
 | Gradient Boosting | 82.61% | 84.47% | 0.892 | 85.29% | 79.27% | 65 / 17 / 15 / 87 |
 
-Ten-seed robustness check (seeds 0–9, same pipeline, mean ± std):
+Ten-seed robustness check (seeds 0-9, same pipeline, mean ± std):
 
 | Model | Accuracy | F1 Score | ROC-AUC | Sensitivity | Specificity |
 |-------|----------|----------|---------|-------------|-------------|
@@ -135,6 +135,9 @@ and anyone can reproduce them exactly with the commands below.
 ```
 heart-disease-decision-tree-random-forest/
 ├── README.md                    # this file
+├── ARCHITECTURE.md              # how the app, model, and data fit together
+├── CONTRIBUTING.md              # how to run, test, and propose a change
+├── LICENSE                      # MIT License
 ├── paper.md                     # full write-up
 ├── notebookd680b1b91c.ipynb     # original training/evaluation pipeline (Kaggle)
 ├── multi_seed_evaluation.py     # original 10-seed check (Kaggle paths)
@@ -144,7 +147,13 @@ heart-disease-decision-tree-random-forest/
 ├── evaluate.py                  # reruns the full evaluation locally
 ├── build_data.py                # rebuilds the dataset from the UCI archive
 ├── requirements.txt             # pinned dependencies
+├── requirements-dev.txt         # test dependency (pytest)
+├── Dockerfile                   # container image for the demo app
+├── .dockerignore                # files left out of the image
+├── .gitignore                   # files git ignores
 ├── run_app.sh                   # shortcut: python3 app.py
+├── devpost_description.md       # Devpost description, ready to paste
+├── SUBMIT_GUIDE.md              # hackathon submission guide
 ├── data/
 │   ├── heart_disease_uci.csv   # the 920-patient dataset
 │   └── heart_disease.zip       # UCI archive it was built from
@@ -152,6 +161,10 @@ heart-disease-decision-tree-random-forest/
 │   ├── results.csv             # single-split clinical metrics (measured)
 │   ├── multi_seed_results.csv  # per-seed metrics, all three models
 │   └── multi_seed_summary.png  # accuracy across 10 seeds
+├── tests/
+│   ├── test_app.py             # app tests (Flask test client)
+│   └── test_model.py           # model tests (load, predict, metrics)
+├── .github/workflows/ci.yml     # GitHub Actions: install and run pytest
 └── results.csv                  # single-split Accuracy/F1 (original Kaggle run)
 ```
 
@@ -173,7 +186,7 @@ and run `notebookd680b1b91c.ipynb` and `multi_seed_evaluation.py` in the
 Kaggle environment.
 
 ## References
-Detrano, R., et al. (1989). International application of a new probability algorithm for the diagnosis of coronary artery disease. *American Journal of Cardiology*, 64(5), 304–310.
-Breiman, L. (2001). Random Forests. *Machine Learning*, 45(1), 5–32.
-Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. *Annals of Statistics*, 29(5), 1189–1232.
-Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. *JMLR*, 12, 2825–2830.
+Detrano, R., et al. (1989). International application of a new probability algorithm for the diagnosis of coronary artery disease. *American Journal of Cardiology*, 64(5), 304-310.
+Breiman, L. (2001). Random Forests. *Machine Learning*, 45(1), 5-32.
+Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. *Annals of Statistics*, 29(5), 1189-1232.
+Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. *JMLR*, 12, 2825-2830.

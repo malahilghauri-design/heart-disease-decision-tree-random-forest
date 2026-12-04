@@ -1,0 +1,11 @@
+# Files Docker does not need in the image.
+.git
+__pycache__/
+*.pyc
+.venv/
+venv/
+.github/
+tests/
+working-copy/
+.DS_Store
+.env

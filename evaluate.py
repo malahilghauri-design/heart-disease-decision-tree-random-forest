@@ -1,4 +1,4 @@
-"""evaluate.py — reproduce the repo's evaluation on the local dataset.
+"""evaluate.py: reproduce the repo's evaluation on the local dataset.
 
 Same preprocessing, models and splits as notebookd680b1b91c.ipynb and
 multi_seed_evaluation.py, but reading data/heart_disease_uci.csv

@@ -1,9 +1,9 @@
 """Heart-disease risk demo app (Devpost AI for Medicine hackathon).
 
-Loads model.pkl — the model evaluated in evaluate.py (Random Forest,
+Loads model.pkl, the model evaluated in evaluate.py (Random Forest,
 100 trees, random_state=42, trained on the 80% train split of the
 UCI Heart Disease data; Gradient Boosting was also evaluated and did
-not beat it on both accuracy and F1 across 10 seeds) — and serves a
+not beat it on both accuracy and F1 across 10 seeds), and serves a
 small form: enter the 10 clinical features, get a risk prediction
 with probability and a plain-language explanation. The clinical
 metrics shown (ROC-AUC, sensitivity, specificity) are the measured

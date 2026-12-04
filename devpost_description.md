@@ -1,4 +1,4 @@
-# Devpost description — Heart Disease Risk Check (paste into Devpost)
+# Devpost description: Heart Disease Risk Check (paste into Devpost)
 
 Title: Heart Disease Risk Check: Decision Tree vs Random Forest vs Gradient Boosting
 Tagline: A Random Forest screening aid for heart disease risk, evaluated
@@ -10,7 +10,7 @@ on 920 patients across 10 random seeds.
 
 Heart disease is the world's leading cause of death, and it is often
 caught late. In Pakistan, where this project was built, a full cardiac
-workup is expensive and far from many communities — but the 10 basic
+workup is expensive and far from many communities, but the 10 basic
 measurements used here (age, blood pressure, cholesterol, ECG, exercise
 response) are already taken in any basic clinic. The people with this
 problem are patients with undiagnosed heart disease and the clinicians
@@ -19,13 +19,13 @@ who see them first, often without a cardiologist nearby.
 ## What we built
 
 A working screening aid: a small web app where a clinician enters 10
-routine measurements and gets a risk estimate — higher or lower risk,
+routine measurements and gets a risk estimate, higher or lower risk,
 with a probability and a plain-language explanation of the three
 measurements that drove the result. Behind it is a Random Forest
 classifier (100 trees) trained on the UCI Heart Disease dataset
 (920 patients from four hospitals), compared against a Decision Tree
 baseline and a Gradient Boosting model (200 trees, learning rate 0.1,
-max depth 3). The app serves the exact model that was evaluated — it is
+max depth 3). The app serves the exact model that was evaluated, it is
 not a mockup, and it runs with one command.
 
 ## Method
@@ -48,11 +48,11 @@ not a mockup, and it runs with one command.
 Metric: accuracy, F1, ROC-AUC, sensitivity (share of diseased
 patients flagged) and specificity (share of healthy patients
 cleared) on a held-out test set, with confusion matrices, plus a
-10-seed robustness check (seeds 0–9) reporting mean and standard
+10-seed robustness check (seeds 0-9) reporting mean and standard
 deviation. The test set was never used for training or tuning.
 
 Measurement method: `python evaluate.py` reproduces everything from
-the public UCI archive — it rebuilds the dataset (`build_data.py`),
+the public UCI archive, it rebuilds the dataset (`build_data.py`),
 runs the single 80/20 split (seed 42) and the 10-seed check, and
 writes `results/results.csv` and `results/multi_seed_results.csv`.
 Anyone can rerun it with `pip install -r requirements.txt` and
@@ -69,7 +69,7 @@ Single split, seed 42, 184 held-out patients (102 diseased, 82 healthy):
 | Random Forest (tuned) | 80.4% | 82.9% | 0.908 | 85.3% | 74.4% |
 | Gradient Boosting | 82.6% | 84.5% | 0.892 | 85.3% | 79.3% |
 
-Ten seeds (0–9), mean ± std:
+Ten seeds (0-9), mean ± std:
 
 | Model | Accuracy | F1 | ROC-AUC | Sensitivity | Specificity |
 |---|---|---|---|---|---|
@@ -83,9 +83,9 @@ won the single split (82.6% accuracy, 84.5% F1) but only tied Random
 Forest across 10 seeds (accuracy +0.33 points, F1 −0.03 points: 80.97%
 vs 81.00%), so the app serves the Random Forest. The served model
 missed 16 of 102 diseased patients on the held-out set (sensitivity
-84.3%) — false reassurance is the most dangerous failure. The result
-stops being useful outside the population it was trained on — 920
-patients from four hospitals in the 1980s — and accuracy near 80%
+84.3%). False reassurance is the most dangerous failure. The result
+stops being useful outside the population it was trained on, 920
+patients from four hospitals in the 1980s, and accuracy near 80%
 means about 1 in 5 predictions is wrong, so this is a triage aid,
 not a diagnosis.
 
@@ -98,7 +98,7 @@ model evaluation, not just accuracy on one split, decides whether a
 clinical model is trustworthy.
 
 Who could be harmed: a patient who is wrongly reassured by a "lower
-risk" result and skips care they needed — the model is wrong about
+risk" result and skips care they needed, the model is wrong about
 1 in 5 times, and false reassurance is the most dangerous failure.
 A patient wrongly flagged "higher risk" could face anxiety and
 unnecessary tests. The model was never validated on Pakistani or
