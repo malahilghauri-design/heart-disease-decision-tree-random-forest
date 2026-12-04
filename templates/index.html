@@ -5,97 +5,150 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heart Disease Risk Check</title>
 <style>
-  body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px;
-         margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; line-height: 1.5; }
-  h1 { font-size: 1.6rem; margin-bottom: 0.2rem; }
-  .sub { color: #555; margin-top: 0; }
-  form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1.2rem; }
+  :root {
+    --teal: #0d7a7a;
+    --teal-dark: #0a5e5e;
+    --teal-soft: #e6f4f3;
+    --blue: #0e7490;
+    --ink: #0f2a2e;
+    --muted: #5b6b70;
+    --page: #eef4f6;
+    --line: #dce6e9;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         max-width: 780px; margin: 2rem auto; padding: 0 1rem;
+         color: var(--ink); line-height: 1.55; background: var(--page); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px;
+          box-shadow: 0 2px 10px rgba(15, 42, 46, 0.06);
+          padding: 1.4rem 1.5rem; margin-bottom: 1.25rem; }
+  header.card { border-top: 6px solid var(--teal); padding-top: 1.2rem; }
+  h1 { font-size: 1.7rem; margin: 0 0 0.35rem; letter-spacing: -0.01em; }
+  h2 { font-size: 1.15rem; margin: 0 0 0.9rem; }
+  h3 { font-size: 1rem; margin: 1.1rem 0 0.5rem; }
+  .sub { color: var(--muted); margin: 0; font-size: 0.98rem; }
+  .badge { display: inline-block; font-size: 0.78rem; font-weight: 700;
+           letter-spacing: 0.02em; color: var(--teal-dark);
+           background: var(--teal-soft); border: 1px solid #bfe3e1;
+           border-radius: 999px; padding: 0.2rem 0.7rem; margin-top: 0.7rem; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1.2rem; }
   label { display: block; font-weight: 600; font-size: 0.9rem; }
-  input, select { width: 100%; padding: 0.5rem; margin-top: 0.25rem;
-                  border: 1px solid #bbb; border-radius: 6px; font-size: 1rem; }
+  input, select { width: 100%; padding: 0.55rem 0.65rem; margin-top: 0.3rem;
+                  border: 1px solid #c3d2d6; border-radius: 8px; font-size: 1rem;
+                  background: #fff; color: var(--ink); }
+  input:focus, select:focus { outline: none; border-color: var(--teal);
+                  box-shadow: 0 0 0 3px rgba(13, 122, 122, 0.18); }
   .full { grid-column: 1 / -1; }
-  button { padding: 0.7rem 1.2rem; font-size: 1rem; border-radius: 6px;
-           border: 1px solid #2b6cb0; background: #2b6cb0; color: #fff;
-           cursor: pointer; }
-  button.ghost { background: #fff; color: #2b6cb0; }
-  .result { margin-top: 1.5rem; padding: 1rem; border-radius: 8px;
-            border: 1px solid #ccc; background: #f7f9fb; }
-  .risk-high { color: #9b2c2c; }
-  .risk-low { color: #276749; }
+  button { padding: 0.7rem 1.2rem; font-size: 1rem; border-radius: 8px;
+           border: 1px solid var(--teal); background: var(--teal); color: #fff;
+           cursor: pointer; font-weight: 600; }
+  button:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+  button.ghost { background: #fff; color: var(--teal); }
+  button.ghost:hover { background: var(--teal-soft); }
+  button.primary { width: 100%; }
+  .examples { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .result { margin-top: 0; padding: 1.4rem 1.5rem; border-radius: 14px;
+            border: 1px solid var(--line); background: #fff;
+            box-shadow: 0 2px 10px rgba(15, 42, 46, 0.06); }
+  .result.high { border-left: 6px solid #c0392b; }
+  .result.low { border-left: 6px solid #1e8449; }
+  .risk-pill { display: inline-block; font-size: 1.05rem; font-weight: 800;
+               border-radius: 999px; padding: 0.35rem 0.95rem; margin: 0; }
+  .risk-high { color: #7b1f16; background: #fef2f2; border: 1px solid #f5c6c0; }
+  .risk-low { color: #14532d; background: #f0fdf4; border: 1px solid #bbe6c8; }
+  .prob { font-size: 2.4rem; font-weight: 800; line-height: 1.1; margin: 0.7rem 0 0.4rem; }
+  .prob small { font-size: 1rem; font-weight: 600; color: var(--muted); }
   .bar { height: 14px; background: #e2e8f0; border-radius: 7px; overflow: hidden; }
-  .bar > div { height: 100%; background: #2b6cb0; }
+  .bar > div { height: 100%; background: var(--teal); }
   .error { color: #9b2c2c; font-weight: 600; }
-  .note { font-size: 0.85rem; color: #555; }
-  .disclaimer { font-size: 0.85rem; background: #fff8e1; border: 1px solid #f0d060;
-                border-radius: 8px; padding: 0.8rem; margin-top: 1.5rem; }
-  table { border-collapse: collapse; margin-top: 0.5rem; }
-  td, th { border: 1px solid #ddd; padding: 0.35rem 0.6rem; text-align: left; font-size: 0.9rem; }
+  .note { font-size: 0.85rem; color: var(--muted); }
+  .disclaimer { font-size: 0.88rem; background: #fff8e1; border: 1px solid #f0d060;
+                border-radius: 12px; padding: 0.9rem 1rem; margin-top: 0; }
+  table { border-collapse: collapse; margin-top: 0.5rem; width: 100%; }
+  td, th { border: 1px solid #e3e8ea; padding: 0.45rem 0.65rem; text-align: left; font-size: 0.9rem; }
+  th { background: #f4f8f9; }
+  tbody tr:nth-child(even) td { background: #f8fbfb; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-top: 0.6rem; }
+  .stat { background: #f4f8f9; border: 1px solid var(--line); border-radius: 10px;
+          padding: 0.7rem 0.8rem; text-align: center; }
+  .stat .value { font-size: 1.35rem; font-weight: 800; color: var(--teal-dark); }
+  .stat .label { font-size: 0.85rem; font-weight: 700; }
+  .stat .caption { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; line-height: 1.35; }
+  .wbar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; min-width: 90px; }
+  .wbar > div { height: 100%; background: var(--teal); }
+  .weight-cell { white-space: nowrap; }
 </style>
 </head>
 <body>
-<h1>Heart Disease Risk Check</h1>
-<p class="sub">A {{ model_name }} model trained on the UCI Heart Disease dataset
-(920 patients). Enter 10 routine clinical measurements and get a risk
-estimate with a plain-language explanation.</p>
+<header class="card">
+  <h1>Heart Disease Risk Check</h1>
+  <p class="sub">A {{ model_name }} model trained on the UCI Heart Disease dataset
+  (920 patients). Enter 10 routine clinical measurements and get a risk
+  estimate with a plain-language explanation.</p>
+  <span class="badge">Screening aid &middot; not a diagnosis</span>
+</header>
 
-<p>
-  <button type="button" class="ghost" onclick="fillExample('higher')">Load example: higher-risk patient</button>
-  <button type="button" class="ghost" onclick="fillExample('lower')">Load example: lower-risk patient</button>
-</p>
+<div class="card">
+  <h2>Patient measurements</h2>
+  <p class="examples">
+    <button type="button" class="ghost" onclick="fillExample('higher')">Load example: higher-risk patient</button>
+    <button type="button" class="ghost" onclick="fillExample('lower')">Load example: lower-risk patient</button>
+  </p>
 
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
-<form method="post" id="risk-form">
-  <label>Age (years)
-    <input name="age" type="number" min="20" max="100" step="1" required
-           value="{{ values.get('age', '') }}"></label>
-  <label>Sex
-    <select name="sex">
-      <option value="Female" {% if values.get('sex') == 'Female' %}selected{% endif %}>Female</option>
-      <option value="Male" {% if values.get('sex') == 'Male' %}selected{% endif %}>Male</option>
-    </select></label>
-  <label>Chest pain type
-    <select name="cp">
-      <option value="typical angina" {% if values.get('cp') == 'typical angina' %}selected{% endif %}>Typical angina</option>
-      <option value="atypical angina" {% if values.get('cp') == 'atypical angina' %}selected{% endif %}>Atypical angina</option>
-      <option value="non-anginal" {% if values.get('cp') == 'non-anginal' %}selected{% endif %}>Non-anginal pain</option>
-      <option value="asymptomatic" {% if values.get('cp') == 'asymptomatic' %}selected{% endif %}>Asymptomatic</option>
-    </select></label>
-  <label>Resting blood pressure (mm Hg)
-    <input name="trestbps" type="number" min="80" max="220" step="1" required
-           value="{{ values.get('trestbps', '') }}"></label>
-  <label>Serum cholesterol (mg/dl)
-    <input name="chol" type="number" min="100" max="600" step="1" required
-           value="{{ values.get('chol', '') }}"></label>
-  <label>Fasting blood sugar over 120 mg/dl
-    <select name="fbs">
-      <option value="No (120 mg/dl or less)" {% if values.get('fbs', 'No (120 mg/dl or less)') == 'No (120 mg/dl or less)' %}selected{% endif %}>No</option>
-      <option value="Yes (over 120 mg/dl)" {% if values.get('fbs') == 'Yes (over 120 mg/dl)' %}selected{% endif %}>Yes</option>
-    </select></label>
-  <label>Resting ECG result
-    <select name="restecg">
-      <option value="normal" {% if values.get('restecg') == 'normal' %}selected{% endif %}>Normal</option>
-      <option value="ST-T abnormality" {% if values.get('restecg') == 'ST-T abnormality' %}selected{% endif %}>ST-T abnormality</option>
-      <option value="lv hypertrophy" {% if values.get('restecg') == 'lv hypertrophy' %}selected{% endif %}>Left ventricular hypertrophy</option>
-    </select></label>
-  <label>Maximum heart rate reached (bpm)
-    <input name="thalch" type="number" min="60" max="220" step="1" required
-           value="{{ values.get('thalch', '') }}"></label>
-  <label>Exercise-induced angina
-    <select name="exang">
-      <option value="No" {% if values.get('exang') == 'No' %}selected{% endif %}>No</option>
-      <option value="Yes" {% if values.get('exang') == 'Yes' %}selected{% endif %}>Yes</option>
-    </select></label>
-  <label>ST depression after exercise (oldpeak)
-    <input name="oldpeak" type="number" min="0" max="6.2" step="0.1" required
-           value="{{ values.get('oldpeak', '') }}"></label>
-  <div class="full"><button type="submit">Check risk</button></div>
-</form>
+  <form method="post" id="risk-form">
+    <label>Age (years)
+      <input name="age" type="number" min="20" max="100" step="1" required
+             value="{{ values.get('age', '') }}"></label>
+    <label>Sex
+      <select name="sex">
+        <option value="Female" {% if values.get('sex') == 'Female' %}selected{% endif %}>Female</option>
+        <option value="Male" {% if values.get('sex') == 'Male' %}selected{% endif %}>Male</option>
+      </select></label>
+    <label>Chest pain type
+      <select name="cp">
+        <option value="typical angina" {% if values.get('cp') == 'typical angina' %}selected{% endif %}>Typical angina</option>
+        <option value="atypical angina" {% if values.get('cp') == 'atypical angina' %}selected{% endif %}>Atypical angina</option>
+        <option value="non-anginal" {% if values.get('cp') == 'non-anginal' %}selected{% endif %}>Non-anginal pain</option>
+        <option value="asymptomatic" {% if values.get('cp') == 'asymptomatic' %}selected{% endif %}>Asymptomatic</option>
+      </select></label>
+    <label>Resting blood pressure (mm Hg)
+      <input name="trestbps" type="number" min="80" max="220" step="1" required
+             value="{{ values.get('trestbps', '') }}"></label>
+    <label>Serum cholesterol (mg/dl)
+      <input name="chol" type="number" min="100" max="600" step="1" required
+             value="{{ values.get('chol', '') }}"></label>
+    <label>Fasting blood sugar over 120 mg/dl
+      <select name="fbs">
+        <option value="No (120 mg/dl or less)" {% if values.get('fbs', 'No (120 mg/dl or less)') == 'No (120 mg/dl or less)' %}selected{% endif %}>No</option>
+        <option value="Yes (over 120 mg/dl)" {% if values.get('fbs') == 'Yes (over 120 mg/dl)' %}selected{% endif %}>Yes</option>
+      </select></label>
+    <label>Resting ECG result
+      <select name="restecg">
+        <option value="normal" {% if values.get('restecg') == 'normal' %}selected{% endif %}>Normal</option>
+        <option value="ST-T abnormality" {% if values.get('restecg') == 'ST-T abnormality' %}selected{% endif %}>ST-T abnormality</option>
+        <option value="lv hypertrophy" {% if values.get('restecg') == 'lv hypertrophy' %}selected{% endif %}>Left ventricular hypertrophy</option>
+      </select></label>
+    <label>Maximum heart rate reached (bpm)
+      <input name="thalch" type="number" min="60" max="220" step="1" required
+             value="{{ values.get('thalch', '') }}"></label>
+    <label>Exercise-induced angina
+      <select name="exang">
+        <option value="No" {% if values.get('exang') == 'No' %}selected{% endif %}>No</option>
+        <option value="Yes" {% if values.get('exang') == 'Yes' %}selected{% endif %}>Yes</option>
+      </select></label>
+    <label>ST depression after exercise (oldpeak)
+      <input name="oldpeak" type="number" min="0" max="6.2" step="0.1" required
+             value="{{ values.get('oldpeak', '') }}"></label>
+    <div class="full"><button type="submit" class="primary">Check risk</button></div>
+  </form>
+</div>
 
 {% if result %}
-<div class="result">
-  <h2 class="{% if result.risk == 'Higher risk' %}risk-high{% else %}risk-low{% endif %}">{{ result.risk }}</h2>
-  <p>Estimated probability of heart disease: <strong>{{ result.proba }}%</strong></p>
+<div class="result {% if result.risk == 'Higher risk' %}high{% else %}low{% endif %}">
+  <p class="risk-pill {% if result.risk == 'Higher risk' %}risk-high{% else %}risk-low{% endif %}">{{ result.risk }}</p>
+  <p class="prob">{{ result.proba }}% <small>estimated probability of heart disease</small></p>
   <div class="bar"><div style="width: {{ result.proba }}%"></div></div>
   <h3>What drove this result</h3>
   <p class="note">The three measurements the model weighs most, with this
@@ -110,12 +163,11 @@ estimate with a plain-language explanation.</p>
   {{ result.accuracy }}% of the time, so about 1 in 5 predictions is wrong.
   A "higher risk" result means "get checked", not "you have heart disease".</p>
   <h3>Measured performance (184 held-out patients)</h3>
-  <table>
-    <tr><th>Metric</th><th>Value</th><th>What it means</th></tr>
-    <tr><td>ROC-AUC</td><td>{{ result.roc_auc }}</td><td>How well the model ranks diseased patients above healthy ones</td></tr>
-    <tr><td>Sensitivity</td><td>{{ result.sensitivity }}%</td><td>Share of diseased patients correctly flagged</td></tr>
-    <tr><td>Specificity</td><td>{{ result.specificity }}%</td><td>Share of healthy patients correctly cleared</td></tr>
-  </table>
+  <div class="stats">
+    <div class="stat"><div class="value">{{ result.roc_auc }}</div><div class="label">ROC-AUC</div><div class="caption">How well the model ranks diseased patients above healthy ones</div></div>
+    <div class="stat"><div class="value">{{ result.sensitivity }}%</div><div class="label">Sensitivity</div><div class="caption">Share of diseased patients correctly flagged</div></div>
+    <div class="stat"><div class="value">{{ result.specificity }}%</div><div class="label">Specificity</div><div class="caption">Share of healthy patients correctly cleared</div></div>
+  </div>
 </div>
 {% endif %}
 
@@ -127,23 +179,25 @@ estimate with a plain-language explanation.</p>
   Pakistani patients.
 </div>
 
-<p class="note">How it works: {{ model_blurb }}, trained on 736 patients
-and tested on 184 held-out patients (80/20 split, seed 42). Held-out
-accuracy {{ metrics.accuracy }}%, F1 {{ metrics.f1 }}%, ROC-AUC
-{{ metrics.roc_auc }}, sensitivity {{ metrics.sensitivity }}%,
-specificity {{ metrics.specificity }}%. Across 10 random seeds:
-accuracy {{ accuracy_10seed[0] }}% &plusmn; {{ accuracy_10seed[1] }}%.
-See README.md for the full evaluation.</p>
+<div class="card">
+  <p class="note">How it works: {{ model_blurb }}, trained on 736 patients
+  and tested on 184 held-out patients (80/20 split, seed 42). Held-out
+  accuracy {{ metrics.accuracy }}%, F1 {{ metrics.f1 }}%, ROC-AUC
+  {{ metrics.roc_auc }}, sensitivity {{ metrics.sensitivity }}%,
+  specificity {{ metrics.specificity }}%. Across 10 random seeds:
+  accuracy {{ accuracy_10seed[0] }}% &plusmn; {{ accuracy_10seed[1] }}%.
+  See README.md for the full evaluation.</p>
 
-<h3>What the model weighs most</h3>
-<p class="note">Feature importances from the served model itself
-(share of total decision weight):</p>
-<table>
-  <tr><th>Measurement</th><th>Weight</th></tr>
-  {% for item in importances %}
-  <tr><td>{{ item.label }}</td><td>{{ item.weight }}%</td></tr>
-  {% endfor %}
-</table>
+  <h3>What the model weighs most</h3>
+  <p class="note">Feature importances from the served model itself
+  (share of total decision weight):</p>
+  <table>
+    <tr><th>Measurement</th><th>Weight</th><th></th></tr>
+    {% for item in importances %}
+    <tr><td>{{ item.label }}</td><td class="weight-cell">{{ item.weight }}%</td><td><div class="wbar"><div style="width: {{ item.weight }}%"></div></div></td></tr>
+    {% endfor %}
+  </table>
+</div>
 
 <script>
 const EXAMPLES = {{ examples | tojson }};
