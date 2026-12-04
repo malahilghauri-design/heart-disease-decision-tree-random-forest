@@ -96,7 +96,6 @@
                   flex-direction: column; align-items: center;
                   justify-content: center; text-align: center; }
   .gauge-num { font-size: 2.6rem; font-weight: 800; line-height: 1; }
-  .gauge-pct { font-size: 1.3rem; font-weight: 700; color: var(--muted); }
   .gauge-sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
   .result-info { flex: 1 1 260px; min-width: 240px; }
   .risk-pill { display: inline-block; font-size: 1.05rem; font-weight: 800;
@@ -259,7 +258,7 @@
         <circle id="gauge-arc" class="gauge-arc {% if result.risk == 'Higher risk' %}arc-high{% else %}arc-low{% endif %}" cx="100" cy="100" r="84" stroke-dasharray="527.8" stroke-dashoffset="{{ (527.8 * (1 - result.proba / 100)) | round(1) }}" transform="rotate(-90 100 100)"></circle>
       </svg>
       <div class="gauge-center">
-        <div><span class="gauge-num" id="gauge-num" data-target="{{ result.proba }}">{{ result.proba }}</span><span class="gauge-pct">%</span></div>
+        <div><span class="gauge-num" id="gauge-num" data-target="{{ result.proba }}">{{ result.proba }}%</span></div>
         <div class="gauge-sub">estimated probability</div>
       </div>
     </div>
@@ -415,7 +414,7 @@ function fillExample(which) {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   arc.style.strokeDasharray = C.toFixed(1);
   if (reduce) {
-    num.textContent = target.toFixed(1);
+    num.textContent = target.toFixed(1) + '%';
     arc.style.strokeDashoffset = (C * (1 - target / 100)).toFixed(1);
     return;
   }
@@ -427,7 +426,7 @@ function fillExample(which) {
     var t = Math.min((ts - start) / dur, 1);
     var e = 1 - Math.pow(1 - t, 3);
     var val = target * e;
-    num.textContent = val.toFixed(1);
+    num.textContent = val.toFixed(1) + '%';
     arc.style.strokeDashoffset = (C * (1 - val / 100)).toFixed(1);
     if (t < 1) requestAnimationFrame(step);
   }
