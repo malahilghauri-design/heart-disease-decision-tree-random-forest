@@ -17,6 +17,7 @@ Then open http://127.0.0.1:5000
 This is a screening aid for demonstration. It is not a diagnosis
 and must not replace a doctor.
 """
+import os
 import pickle
 
 import pandas as pd
@@ -157,4 +158,6 @@ def index():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000)
+    # Bind 0.0.0.0 and honour $PORT so the app also runs on a host
+    # (Render, etc.); locally it still defaults to port 5000.
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
