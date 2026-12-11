@@ -1,0 +1,185 @@
+dataset,sex,age,num,y_true,y_pred_rf,y_pred_gb,proba_rf,proba_gb,correct_rf,error,age_band
+Hungarian,Male,49.0,1,1,0,0,0.44,0.49146959515551236,False,false_negative,under 50
+VA Long Beach,Male,61.0,3,1,1,1,0.89,0.9779359286068641,True,correct,50 to 65
+VA Long Beach,Male,55.0,3,1,1,1,0.85,0.9629714974298983,True,correct,50 to 65
+VA Long Beach,Male,65.0,4,1,1,1,0.99,0.9879749598617769,True,correct,50 to 65
+VA Long Beach,Male,69.0,0,0,1,0,0.65,0.49477815580173995,False,false_positive,over 65
+Hungarian,Male,59.0,0,0,1,1,0.65,0.7943037266797476,False,false_positive,50 to 65
+Cleveland,Female,71.0,0,0,1,1,0.56,0.5585307861967116,False,false_positive,over 65
+Hungarian,Male,50.0,1,1,1,1,0.99,0.9650667583828081,True,correct,50 to 65
+Hungarian,Male,48.0,0,0,0,0,0.06,0.019317558361323883,True,correct,under 50
+Switzerland,Female,38.0,2,1,1,1,0.72,0.9177339778508414,True,correct,under 50
+Cleveland,Male,57.0,1,1,0,0,0.24,0.3337782173851753,False,false_negative,50 to 65
+Cleveland,Male,56.0,0,0,0,0,0.06,0.07673081002202714,True,correct,50 to 65
+Cleveland,Female,41.0,0,0,0,0,0.0,0.009909189804647223,True,correct,under 50
+Cleveland,Female,53.0,0,0,0,0,0.28,0.26538657392344506,True,correct,50 to 65
+Switzerland,Male,72.0,0,0,1,1,0.84,0.9344754643912349,False,false_positive,over 65
+Switzerland,Male,58.0,1,1,1,1,0.81,0.9803466444708375,True,correct,50 to 65
+Cleveland,Female,63.0,0,0,0,0,0.31,0.32119531971996973,True,correct,50 to 65
+Switzerland,Male,51.0,2,1,1,1,0.88,0.9609904898720917,True,correct,50 to 65
+Cleveland,Female,68.0,0,0,0,0,0.31,0.05341295458541493,True,correct,over 65
+Switzerland,Male,32.0,1,1,0,1,0.48,0.9703095580720674,False,false_negative,under 50
+VA Long Beach,Male,60.0,0,0,1,1,0.77,0.9354876092515058,False,false_positive,50 to 65
+Switzerland,Male,65.0,3,1,1,1,0.91,0.9391344294126427,True,correct,50 to 65
+Hungarian,Female,38.0,0,0,0,0,0.02,0.007065095446235175,True,correct,under 50
+Hungarian,Male,59.0,0,0,0,0,0.24,0.3294806216656276,True,correct,50 to 65
+Cleveland,Male,46.0,2,1,1,1,0.94,0.9341777409016003,True,correct,under 50
+Hungarian,Male,50.0,1,1,1,1,0.9,0.9826111899759689,True,correct,50 to 65
+Cleveland,Female,63.0,0,0,0,0,0.21,0.014554763091078953,True,correct,50 to 65
+Switzerland,Male,51.0,3,1,1,1,0.97,0.9252660871926258,True,correct,50 to 65
+Hungarian,Male,55.0,1,1,0,0,0.42,0.21917029702181956,False,false_negative,50 to 65
+Hungarian,Female,32.0,0,0,0,0,0.03,0.009074933395092362,True,correct,under 50
+Hungarian,Male,54.0,0,0,0,0,0.33,0.21226701703859216,True,correct,50 to 65
+Cleveland,Male,40.0,1,1,0,0,0.08,0.004185592427972253,False,false_negative,under 50
+Hungarian,Male,55.0,0,0,1,0,0.57,0.35885815529755544,False,false_positive,50 to 65
+VA Long Beach,Male,58.0,0,0,0,0,0.43,0.2984952138207205,True,correct,50 to 65
+Cleveland,Male,63.0,2,1,1,1,0.84,0.8238785527217832,True,correct,50 to 65
+VA Long Beach,Male,55.0,2,1,1,0,0.69,0.49508813163862786,True,correct,50 to 65
+VA Long Beach,Male,50.0,1,1,1,1,0.88,0.8006507837135832,True,correct,50 to 65
+VA Long Beach,Male,64.0,2,1,1,1,0.79,0.6966050593398254,True,correct,50 to 65
+Hungarian,Male,29.0,0,0,0,0,0.03,0.01718710327416021,True,correct,under 50
+Hungarian,Female,56.0,1,1,0,0,0.11,0.02709997003435888,False,false_negative,50 to 65
+Switzerland,Male,50.0,1,1,1,1,0.86,0.9248790158356993,True,correct,50 to 65
+Cleveland,Male,67.0,2,1,1,1,0.94,0.9880684607238173,True,correct,over 65
+Hungarian,Male,65.0,1,1,1,1,0.79,0.9747173381037103,True,correct,50 to 65
+Cleveland,Male,44.0,0,0,0,0,0.14,0.047156607371621015,True,correct,under 50
+VA Long Beach,Male,59.0,2,1,1,1,0.91,0.8687261142064618,True,correct,50 to 65
+Switzerland,Male,63.0,3,1,1,1,0.98,0.994024682336972,True,correct,50 to 65
+Cleveland,Male,42.0,2,1,1,1,0.95,0.8891013707238634,True,correct,under 50
+VA Long Beach,Male,51.0,0,0,1,1,0.92,0.934301456848779,False,false_positive,50 to 65
+Switzerland,Male,53.0,1,1,1,1,0.51,0.6697378552460151,True,correct,50 to 65
+Cleveland,Male,64.0,0,0,1,1,0.64,0.52392193549562,False,false_positive,50 to 65
+Hungarian,Male,37.0,0,0,1,0,0.54,0.4577793384653262,False,false_positive,under 50
+Cleveland,Male,53.0,0,0,0,0,0.2,0.2025932065563304,True,correct,50 to 65
+Cleveland,Male,42.0,0,0,0,0,0.01,0.04389702850011535,True,correct,under 50
+Hungarian,Male,54.0,0,0,0,0,0.02,0.03538813527048772,True,correct,50 to 65
+VA Long Beach,Male,64.0,3,1,1,1,0.94,0.9145514381149749,True,correct,50 to 65
+Hungarian,Male,52.0,0,0,0,0,0.01,0.08397098972585952,True,correct,50 to 65
+Switzerland,Male,53.0,2,1,1,1,0.87,0.9486540323583491,True,correct,50 to 65
+Cleveland,Female,54.0,0,0,0,0,0.07,0.07272585571337582,True,correct,50 to 65
+Hungarian,Male,54.0,0,0,1,1,0.66,0.5079593318260663,False,false_positive,50 to 65
+Cleveland,Female,55.0,0,0,0,0,0.09,0.0706332854035416,True,correct,50 to 65
+Cleveland,Male,59.0,0,0,0,0,0.5,0.1821560640589077,True,correct,50 to 65
+VA Long Beach,Male,72.0,2,1,1,1,0.76,0.9447916847699332,True,correct,over 65
+Hungarian,Male,48.0,0,0,0,0,0.22,0.2225432262725993,True,correct,under 50
+Cleveland,Male,52.0,2,1,1,1,0.95,0.864747015446289,True,correct,50 to 65
+Hungarian,Male,47.0,0,0,0,0,0.1,0.2156114454157982,True,correct,under 50
+VA Long Beach,Male,58.0,1,1,0,0,0.49,0.29569916797636675,False,false_negative,50 to 65
+Hungarian,Female,40.0,1,1,0,0,0.42,0.04711061857459745,False,false_negative,under 50
+Switzerland,Male,42.0,1,1,1,1,0.79,0.782884214158694,True,correct,under 50
+Hungarian,Male,41.0,0,0,0,0,0.07,0.029363781247407187,True,correct,under 50
+Cleveland,Female,53.0,0,0,0,0,0.08,0.07468698868941018,True,correct,50 to 65
+Cleveland,Male,59.0,0,0,1,1,0.66,0.9056880958127442,False,false_positive,50 to 65
+Switzerland,Male,57.0,1,1,1,1,0.63,0.9206700296420254,True,correct,50 to 65
+Hungarian,Male,46.0,0,0,0,0,0.2,0.0765003115164543,True,correct,under 50
+Cleveland,Male,45.0,3,1,0,1,0.46,0.5738246337135123,False,false_negative,under 50
+Hungarian,Male,34.0,0,0,0,0,0.11,0.00968961485335036,True,correct,under 50
+Switzerland,Male,42.0,2,1,1,1,0.82,0.9155046142011477,True,correct,under 50
+Switzerland,Male,54.0,2,1,1,1,0.94,0.9491321797762243,True,correct,50 to 65
+VA Long Beach,Male,43.0,1,1,1,1,0.86,0.8655208888823024,True,correct,under 50
+VA Long Beach,Male,69.0,3,1,1,1,0.97,0.9657849977918145,True,correct,over 65
+Cleveland,Male,38.0,4,1,0,1,0.34,0.753330287695651,False,false_negative,under 50
+VA Long Beach,Male,55.0,3,1,1,0,0.53,0.41507805056716857,True,correct,50 to 65
+Switzerland,Male,63.0,2,1,1,1,0.93,0.8621686201893731,True,correct,50 to 65
+Cleveland,Female,62.0,2,1,1,1,0.62,0.830464464207172,True,correct,50 to 65
+Hungarian,Male,37.0,0,0,0,0,0.01,0.04711506592003725,True,correct,under 50
+Cleveland,Male,54.0,1,1,1,1,0.91,0.9874395246333698,True,correct,50 to 65
+Cleveland,Female,53.0,0,0,0,0,0.29,0.20592231911620354,True,correct,50 to 65
+Hungarian,Male,37.0,1,1,1,1,0.78,0.8161805922044033,True,correct,under 50
+Hungarian,Male,48.0,1,1,1,1,0.98,0.9903655799177348,True,correct,under 50
+Hungarian,Female,53.0,0,0,0,0,0.3,0.21411632019172216,True,correct,50 to 65
+Hungarian,Male,43.0,1,1,1,1,0.77,0.7522639422056875,True,correct,under 50
+Hungarian,Female,48.0,0,0,0,0,0.06,0.04801457322700332,True,correct,under 50
+Switzerland,Male,61.0,1,1,1,1,0.96,0.9701218089734087,True,correct,50 to 65
+Hungarian,Male,37.0,0,0,0,0,0.31,0.05497602645104684,True,correct,under 50
+Hungarian,Female,54.0,0,0,0,0,0.12,0.031155353605258035,True,correct,50 to 65
+Hungarian,Male,39.0,0,0,0,0,0.25,0.10955032514593226,True,correct,under 50
+VA Long Beach,Male,57.0,4,1,1,1,0.92,0.9024653780752231,True,correct,50 to 65
+Hungarian,Male,43.0,1,1,1,1,0.92,0.8896503082112062,True,correct,under 50
+Switzerland,Male,38.0,1,1,1,1,0.84,0.9072548441726367,True,correct,under 50
+Cleveland,Male,51.0,0,0,0,0,0.32,0.0218457911553772,True,correct,50 to 65
+Cleveland,Male,55.0,3,1,1,1,0.92,0.8288112497577662,True,correct,50 to 65
+Hungarian,Male,46.0,1,1,1,0,0.53,0.2963851761653956,True,correct,under 50
+Hungarian,Male,48.0,1,1,1,1,0.81,0.9718533043848384,True,correct,under 50
+Cleveland,Female,63.0,1,1,1,0,0.61,0.2666943896672185,True,correct,50 to 65
+Cleveland,Male,41.0,0,0,0,0,0.21,0.025854077203176493,True,correct,under 50
+Hungarian,Male,55.0,1,1,1,1,0.95,0.963653723730011,True,correct,50 to 65
+Switzerland,Male,34.0,1,1,1,1,0.93,0.984287085730601,True,correct,under 50
+VA Long Beach,Male,62.0,1,1,1,1,0.75,0.773530199214496,True,correct,50 to 65
+VA Long Beach,Male,64.0,2,1,1,1,0.75,0.6563777932542068,True,correct,50 to 65
+Cleveland,Female,51.0,0,0,0,0,0.07,0.07872066294908973,True,correct,50 to 65
+Cleveland,Male,65.0,1,1,0,1,0.3,0.6193541006265036,False,false_negative,50 to 65
+Switzerland,Female,50.0,1,1,1,1,0.81,0.9688941524495748,True,correct,50 to 65
+VA Long Beach,Female,63.0,0,0,0,0,0.36,0.4830794087315666,True,correct,50 to 65
+Cleveland,Male,46.0,0,0,0,0,0.12,0.05396679366935481,True,correct,under 50
+VA Long Beach,Male,57.0,1,1,1,1,0.93,0.9624967832201349,True,correct,50 to 65
+Hungarian,Male,50.0,1,1,1,1,0.8,0.9641870475539887,True,correct,50 to 65
+Hungarian,Male,49.0,1,1,1,1,0.85,0.7851870566796775,True,correct,under 50
+Switzerland,Male,64.0,1,1,1,1,0.99,0.9674780212398939,True,correct,50 to 65
+Hungarian,Male,49.0,0,0,0,0,0.34,0.14012026901860639,True,correct,under 50
+Hungarian,Female,45.0,0,0,0,0,0.03,0.028625989037438876,True,correct,under 50
+Switzerland,Male,52.0,2,1,1,1,0.91,0.8867518401399241,True,correct,50 to 65
+Cleveland,Female,44.0,0,0,0,0,0.25,0.09069414373821427,True,correct,under 50
+VA Long Beach,Male,63.0,3,1,1,1,0.92,0.9897891018037043,True,correct,50 to 65
+Hungarian,Male,37.0,0,0,1,0,0.57,0.3766746561316534,False,false_positive,under 50
+VA Long Beach,Male,63.0,0,0,1,1,0.91,0.9670974837651111,False,false_positive,50 to 65
+Hungarian,Female,56.0,0,0,0,0,0.16,0.07699565188818772,True,correct,50 to 65
+Cleveland,Male,39.0,3,1,1,0,0.51,0.48503113947104864,True,correct,under 50
+Hungarian,Male,49.0,0,0,0,0,0.1,0.18028568736096615,True,correct,under 50
+Cleveland,Male,60.0,4,1,1,1,0.93,0.9128898150354959,True,correct,50 to 65
+VA Long Beach,Male,62.0,2,1,1,1,0.6,0.8653630876217486,True,correct,50 to 65
+Cleveland,Male,37.0,0,0,0,0,0.4,0.3520321058683605,True,correct,under 50
+Hungarian,Male,42.0,0,0,0,0,0.0,0.03172371884660447,True,correct,under 50
+Cleveland,Male,57.0,0,0,1,1,0.77,0.7725803809011971,False,false_positive,50 to 65
+Hungarian,Male,58.0,0,0,0,0,0.28,0.22981758634775432,True,correct,50 to 65
+Hungarian,Female,54.0,0,0,0,0,0.08,0.03802257764027825,True,correct,50 to 65
+Cleveland,Female,58.0,2,1,1,1,0.96,0.9864903568937344,True,correct,50 to 65
+Cleveland,Male,50.0,3,1,1,1,0.77,0.7328086132370784,True,correct,50 to 65
+Hungarian,Male,38.0,1,1,1,1,0.7,0.5990960907743811,True,correct,under 50
+Hungarian,Male,41.0,0,0,0,0,0.18,0.1329506687231773,True,correct,under 50
+VA Long Beach,Male,68.0,1,1,0,0,0.36,0.06463246915417234,False,false_negative,over 65
+VA Long Beach,Male,56.0,0,0,0,0,0.39,0.2449874437517042,True,correct,50 to 65
+Switzerland,Male,69.0,1,1,1,1,0.87,0.8981137228119371,True,correct,over 65
+VA Long Beach,Male,63.0,2,1,1,1,0.99,0.9819676107631612,True,correct,50 to 65
+VA Long Beach,Female,51.0,0,0,0,0,0.44,0.37265210613384814,True,correct,50 to 65
+Hungarian,Male,40.0,0,0,0,0,0.03,0.04665880548260609,True,correct,under 50
+Switzerland,Male,62.0,2,1,1,1,0.81,0.9819336610591285,True,correct,50 to 65
+VA Long Beach,Male,58.0,2,1,1,1,0.92,0.648950697088751,True,correct,50 to 65
+Hungarian,Female,61.0,0,0,1,1,0.77,0.6853383677542056,False,false_positive,50 to 65
+Hungarian,Male,59.0,0,0,0,1,0.47,0.7858746576911523,True,correct,50 to 65
+Hungarian,Male,36.0,1,1,0,1,0.48,0.7741895006714133,False,false_negative,under 50
+Hungarian,Male,38.0,1,1,1,1,0.82,0.9825271722663329,True,correct,under 50
+Cleveland,Male,69.0,2,1,1,1,0.54,0.7269320272042261,True,correct,over 65
+Cleveland,Female,54.0,0,0,0,0,0.16,0.03906037596662967,True,correct,50 to 65
+Cleveland,Male,68.0,3,1,1,1,0.69,0.6815189731118436,True,correct,over 65
+VA Long Beach,Male,58.0,0,0,1,1,0.9,0.9656177578703361,False,false_positive,50 to 65
+Switzerland,Male,60.0,3,1,1,1,0.95,0.8891305293268598,True,correct,50 to 65
+Hungarian,Male,53.0,1,1,1,1,0.91,0.9701046150381694,True,correct,50 to 65
+Hungarian,Female,48.0,0,0,0,0,0.18,0.01739534451648552,True,correct,under 50
+VA Long Beach,Male,62.0,0,0,1,0,0.56,0.4129558815972807,False,false_positive,50 to 65
+Hungarian,Male,53.0,1,1,1,1,0.8,0.7631675452717339,True,correct,50 to 65
+VA Long Beach,Male,61.0,1,1,0,1,0.44,0.5974787662850013,False,false_negative,50 to 65
+Hungarian,Male,47.0,0,0,1,1,0.57,0.5982743681511196,False,false_positive,under 50
+Switzerland,Male,60.0,1,1,1,1,0.85,0.8470866242313333,True,correct,50 to 65
+Cleveland,Male,62.0,0,0,1,1,0.62,0.6584303749753166,False,false_positive,50 to 65
+Hungarian,Male,50.0,0,0,0,0,0.07,0.057366414057157596,True,correct,50 to 65
+Cleveland,Male,61.0,2,1,0,0,0.49,0.36568706466078743,False,false_negative,50 to 65
+Cleveland,Male,69.0,0,0,1,1,0.55,0.6497009208556166,False,false_positive,over 65
+Switzerland,Male,70.0,1,1,1,1,0.91,0.9786942212580371,True,correct,over 65
+Cleveland,Male,70.0,3,1,1,1,0.81,0.6858768856001415,True,correct,over 65
+Hungarian,Female,50.0,0,0,0,0,0.04,0.01687542121699329,True,correct,50 to 65
+Cleveland,Male,64.0,3,1,1,1,0.9,0.9853371137669894,True,correct,50 to 65
+Cleveland,Male,56.0,2,1,1,1,0.97,0.9858840971704426,True,correct,50 to 65
+Hungarian,Male,53.0,0,0,0,0,0.47,0.34870385901098083,True,correct,50 to 65
+Cleveland,Male,61.0,2,1,1,1,0.93,0.9712794936338704,True,correct,50 to 65
+VA Long Beach,Male,56.0,2,1,1,1,0.93,0.9422040470925144,True,correct,50 to 65
+Hungarian,Male,45.0,0,0,0,0,0.11,0.12255018502963214,True,correct,under 50
+Hungarian,Male,48.0,1,1,0,0,0.42,0.18421104234391245,False,false_negative,under 50
+Hungarian,Female,54.0,0,0,0,0,0.04,0.026004833055862767,True,correct,50 to 65
+Cleveland,Male,34.0,0,0,0,0,0.15,0.1959762577680687,True,correct,under 50
+VA Long Beach,Male,68.0,2,1,1,1,0.92,0.989857046594882,True,correct,over 65
+Cleveland,Male,51.0,0,0,1,1,0.55,0.6475021636922279,False,false_positive,50 to 65
+VA Long Beach,Male,63.0,3,1,1,1,0.97,0.9948704384163147,True,correct,50 to 65
+Switzerland,Male,51.0,2,1,1,1,0.89,0.9579420218397514,True,correct,50 to 65
+VA Long Beach,Male,58.0,2,1,1,1,0.95,0.9599106842257134,True,correct,50 to 65
+Cleveland,Female,55.0,3,1,1,1,0.81,0.7981186143302623,True,correct,50 to 65
