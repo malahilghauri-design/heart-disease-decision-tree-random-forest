@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340" font-family="Arial, Helvetica, sans-serif">
+  <rect width="760" height="340" fill="#ffffff"/>
+  <text x="20" y="28" font-size="16" font-weight="bold" fill="#1a202c">Heart Disease Risk Check: architecture</text>
+  <text x="20" y="48" font-size="12" fill="#4a5568">Offline training (evaluate.py) and the served Flask app (app.py)</text>
+
+  <rect x="20" y="70" width="150" height="52" rx="6" fill="#ebf4ff" stroke="#2b6cb0"/>
+  <text x="95" y="92" font-size="12" font-weight="bold" text-anchor="middle" fill="#1a202c">UCI archive</text>
+  <text x="95" y="110" font-size="11" text-anchor="middle" fill="#4a5568">920 patients</text>
+
+  <rect x="200" y="70" width="150" height="52" rx="6" fill="#ebf4ff" stroke="#2b6cb0"/>
+  <text x="275" y="92" font-size="12" font-weight="bold" text-anchor="middle" fill="#1a202c">build_data.py</text>
+  <text x="275" y="110" font-size="11" text-anchor="middle" fill="#4a5568">clean CSV</text>
+
+  <rect x="380" y="70" width="160" height="52" rx="6" fill="#ebf4ff" stroke="#2b6cb0"/>
+  <text x="460" y="92" font-size="12" font-weight="bold" text-anchor="middle" fill="#1a202c">evaluate.py</text>
+  <text x="460" y="110" font-size="11" text-anchor="middle" fill="#4a5568">train + evaluate</text>
+
+  <rect x="570" y="70" width="170" height="52" rx="6" fill="#f0fff4" stroke="#2f855a"/>
+  <text x="655" y="92" font-size="12" font-weight="bold" text-anchor="middle" fill="#1a202c">model.pkl</text>
+  <text x="655" y="110" font-size="11" text-anchor="middle" fill="#4a5568">served Random Forest</text>
+
+  <line x1="170" y1="96" x2="200" y2="96" stroke="#2b6cb0" stroke-width="2"/>
+  <line x1="350" y1="96" x2="380" y2="96" stroke="#2b6cb0" stroke-width="2"/>
+  <line x1="540" y1="96" x2="570" y2="96" stroke="#2f855a" stroke-width="2"/>
+
+  <text x="460" y="148" font-size="12" fill="#4a5568" text-anchor="middle">evaluate.py also writes results/results.csv, results/multi_seed_results.csv</text>
+  <text x="460" y="166" font-size="12" fill="#4a5568" text-anchor="middle">and results/multi_seed_summary.png</text>
+
+  <rect x="20" y="200" width="150" height="52" rx="6" fill="#fff5f5" stroke="#9b2c2c"/>
+  <text x="95" y="222" font-size="12" font-weight="bold" text-anchor="middle" fill="#1a202c">User</text>
+  <text x="95" y="240" font-size="11" text-anchor="middle" fill="#4a5568">10 measurements</text>
+
+  <rect x="200" y="200" width="150" height="52" rx="6" fill="#ebf4ff" stroke="#2b6cb0"/>
+  <text x="275" y="222" font-size="12" font-weight="bold" text-anchor="middle" fill="#1a202c">app.py (Flask)</text>
+  <text x="275" y="240" font-size="11" text-anchor="middle" fill="#4a5568">validate + predict</text>
+
+  <rect x="380" y="200" width="160" height="52" rx="6" fill="#f0fff4" stroke="#2f855a"/>
+  <text x="460" y="222" font-size="12" font-weight="bold" text-anchor="middle" fill="#1a202c">model.pkl</text>
+  <text x="460" y="240" font-size="11" text-anchor="middle" fill="#4a5568">predict_proba</text>
+
+  <rect x="570" y="200" width="170" height="52" rx="6" fill="#fffff0" stroke="#975a16"/>
+  <text x="655" y="222" font-size="12" font-weight="bold" text-anchor="middle" fill="#1a202c">Risk result</text>
+  <text x="655" y="240" font-size="11" text-anchor="middle" fill="#4a5568">probability + top 3 features</text>
+
+  <line x1="170" y1="226" x2="200" y2="226" stroke="#2b6cb0" stroke-width="2"/>
+  <line x1="350" y1="226" x2="380" y2="226" stroke="#2b6cb0" stroke-width="2"/>
+  <line x1="540" y1="226" x2="570" y2="226" stroke="#2f855a" stroke-width="2"/>
+  <line x1="655" y1="122" x2="655" y2="200" stroke="#2f855a" stroke-width="2" stroke-dasharray="5,4"/>
+
+  <text x="20" y="290" font-size="12" fill="#4a5568">Serving rule: Gradient Boosting replaces Random Forest only if it beats it on both accuracy</text>
+  <text x="20" y="308" font-size="12" fill="#4a5568">and F1 in the 10-seed means. It did not, so Random Forest serves. No data is stored.</text>
+</svg>

@@ -19,19 +19,24 @@ and must not replace a doctor.
 """
 import os
 import pickle
+from pathlib import Path
 
 import pandas as pd
 from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-with open("model.pkl", "rb") as f:
+with open(Path(__file__).resolve().parent / "model.pkl", "rb") as f:
     BUNDLE = pickle.load(f)
 MODEL = BUNDLE["model"]
 FEATURES = BUNDLE["features"]
 IMPORTANCES = BUNDLE["feature_importances"]
 MODEL_NAME = BUNDLE["model_name"]
 MODEL_BLURB = BUNDLE["model_blurb"]
+# Training reference values (median for numeric, mode code for
+# categorical), saved by evaluate.py. Used for the per-patient
+# explanation. Older bundles do not have them; see below.
+REFERENCE = BUNDLE.get("reference_values", {})
 # Measured seed-42 held-out metrics of the served model, plus the
 # 10-seed accuracy mean/std. Loaded from the bundle so the numbers
 # the app shows are always the measured ones.
@@ -85,6 +90,55 @@ EXAMPLES = {
 }
 
 
+def per_patient_explanation(features, proba):
+    """Per-patient explanation by perturbation.
+
+    For each feature, replace this patient's value with the training
+    reference value (median for numbers, mode for categories) and
+    re-run the model. The change in probability is that feature's
+    effect for this patient. Positive means it raises this patient's
+    risk, negative means it lowers it. Returns the top 3 features by
+    size of change, with the patient's own value shown for each.
+    This is an approximation, not an exact decomposition, and it is
+    labelled as such in the template. If the bundle has no reference
+    values (a model saved before the 9 Dec 2026 fix), it falls back
+    to the global top 3 importances, labelled as global.
+    """
+    order = ["age", "sex", "cp", "trestbps", "chol",
+             "fbs", "restecg", "thalch", "exang", "oldpeak"]
+    if not REFERENCE:
+        top = sorted(IMPORTANCES.items(), key=lambda kv: -kv[1])[:3]
+        out = []
+        for name, weight in top:
+            raw = features[order.index(name)]
+            shown = FEATURE_VALUE_LABELS.get(name, {}).get(raw, raw)
+            out.append({
+                "label": FEATURE_LABELS[name], "value": shown,
+                "change": None, "direction": "global",
+                "weight": round(weight * 100),
+            })
+        return out, True
+    scored = []
+    for i, name in enumerate(order):
+        changed = list(features)
+        changed[i] = REFERENCE[name]
+        ref_proba = float(MODEL.predict_proba(
+            pd.DataFrame([changed], columns=FEATURES))[0][1])
+        scored.append((name, (proba - ref_proba) * 100))
+    scored.sort(key=lambda kv: -abs(kv[1]))
+    out = []
+    for name, change in scored[:3]:
+        raw = features[order.index(name)]
+        shown = FEATURE_VALUE_LABELS.get(name, {}).get(raw, raw)
+        out.append({
+            "label": FEATURE_LABELS[name], "value": shown,
+            "change": round(change, 1),
+            "direction": "raises" if change >= 0 else "lowers",
+            "weight": round(abs(change), 1),
+        })
+    return out, False
+
+
 def _float(form, name, lo, hi):
     value = float(form[name])
     if not lo <= value <= hi:
@@ -113,22 +167,12 @@ def index():
             ]
             proba = float(MODEL.predict_proba(
                 pd.DataFrame([features], columns=FEATURES))[0][1])
-            top = sorted(IMPORTANCES.items(), key=lambda kv: -kv[1])[:3]
-            explanation = []
-            for name, weight in top:
-                raw = features[["age", "sex", "cp", "trestbps", "chol",
-                                "fbs", "restecg", "thalch", "exang",
-                                "oldpeak"].index(name)]
-                shown = FEATURE_VALUE_LABELS.get(name, {}).get(raw, raw)
-                explanation.append({
-                    "label": FEATURE_LABELS[name],
-                    "value": shown,
-                    "weight": round(weight * 100),
-                })
+            explanation, is_global = per_patient_explanation(features, proba)
             result = {
                 "risk": "Higher risk" if proba >= 0.5 else "Lower risk",
                 "proba": round(proba * 100, 1),
                 "explanation": explanation,
+                "explanation_global": is_global,
                 "accuracy": round(METRICS["accuracy"] * 100, 1),
                 "roc_auc": round(METRICS["roc_auc"], 3),
                 "sensitivity": round(METRICS["sensitivity"] * 100, 1),

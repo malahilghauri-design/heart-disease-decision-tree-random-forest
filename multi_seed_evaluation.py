@@ -8,7 +8,7 @@ Tree" finding holds up in general, or whether it was a lucky split.
 
 Run this INSIDE your Kaggle notebook (same environment where you loaded
 heart_disease_uci.csv), by pasting it into a new cell after your data
-cleaning steps — or as a standalone script if you download the CSV locally.
+cleaning steps - or as a standalone script if you download the CSV locally.
 
 Output: results/multi_seed_results.csv + results/multi_seed_summary.png
 """

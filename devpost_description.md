@@ -75,12 +75,12 @@ Ten seeds (0-9), mean ± std:
 |---|---|---|---|---|---|
 | Decision Tree | 72.6% ± 5.4% | 74.9% ± 5.7% | 0.723 ± 0.051 | 74.7% ± 8.5% | 69.9% ± 4.6% |
 | Random Forest | 78.4% ± 1.6% | 81.0% ± 1.4% | 0.867 ± 0.021 | 82.9% ± 2.2% | 72.8% ± 3.6% |
-| Gradient Boosting | 78.8% ± 1.8% | 81.0% ± 1.5% | 0.857 ± 0.020 | 81.6% ± 2.4% | 75.2% ± 3.9% |
+| Gradient Boosting | 78.6% ± 1.7% | 80.9% ± 1.5% | 0.857 ± 0.021 | 81.6% ± 2.4% | 75.0% ± 3.8% |
 
 What this means: Random Forest beats the single tree and is far more
 stable across splits (accuracy std 1.6% vs 5.4%). Gradient Boosting
 won the single split (82.6% accuracy, 84.5% F1) but only tied Random
-Forest across 10 seeds (accuracy +0.33 points, F1 −0.03 points: 80.97%
+Forest across 10 seeds (accuracy +0.22 points, F1 −0.11 points: 80.89%
 vs 81.00%), so the app serves the Random Forest. The served model
 missed 16 of 102 diseased patients on the held-out set (sensitivity
 84.3%). False reassurance is the most dangerous failure. The result

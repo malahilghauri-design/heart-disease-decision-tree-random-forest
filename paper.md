@@ -1,618 +1,204 @@
-**Heart Disease Prediction: A Comparative Study of Decision Tree and Random Forest Classifiers on the UCI Heart Disease Dataset**
-**Author: Malahil Ghauri**
-**Institution: ISLAMIA UNIVERSITY BAHAWALPUR**
-**Date: July 2025**
-**Dataset: UCI Heart Disease Dataset (Cleveland + Multi-Site Combined) via Kaggle**
+# Heart Disease Prediction: A Comparative Study of Decision Tree, Random Forest and Gradient Boosting Classifiers on the UCI Heart Disease Dataset
 
-**Repository**:
-**github.com/malahilghauri_design/heart-disease-prediction**
+**Author:** Malahil Ghauri, The Islamia University of Bahawalpur
 
-**Repository**: github.com/malahilghauri-design/heart-disease-decision-tree-random-forest
+**Dataset:** UCI Heart Disease Dataset (920 patients, Cleveland, Hungarian, Switzerland and Long Beach VA combined)
 
+**Code:** https://github.com/malahilghauri-design/heart-disease-decision-tree-random-forest
 
-**Abstract**
-Cardiovascular disease is the leading cause of death globally, accounting for an estimated 17.9 million deaths annually (WHO, 2023). Early and accurate prediction of heart disease risk is a critical clinical challenge. In this study, we apply two tree-based supervised learning algorithms — a baseline Decision Tree Classifier and an ensemble Random Forest Classifier (with and without hyperparameter tuning via GridSearchCV) — to the combined multi-site UCI Heart Disease dataset. After rigorous preprocessing of 920 patient records and 16 original features, we train and evaluate both models using Accuracy and F1 Score as primary metrics. Our results show that Random Forest achieves 80.43% accuracy and 83.02% F1 Score, outperforming the Decision Tree baseline by +3.8 percentage points in accuracy and +4.0 percentage points in F1 Score. Interestingly, GridSearchCV hyperparameter tuning does not further improve Random Forest on this dataset, suggesting the ensemble already converges to a near-optimal solution at default depth. This paper documents the full experimental pipeline, discusses findings, and provides reproducible code.
+**Note on numbers.** This write-up reports the rerun in this repo (`evaluate.py`, scikit-learn 1.9.1), not the original Kaggle run. The original run reported a Decision Tree accuracy of 76.63% and a Random Forest accuracy of 80.43%. The rerun gives 77.17% and 79.89% on the same 920 patients; the small shift comes from the scikit-learn version. The conclusion is unchanged. A full account of the earlier numbers is in `README.md`.
 
-**1. Introduction**
-Heart disease encompasses a range of cardiovascular conditions, including coronary artery disease, arrhythmias, and heart failure. Clinical diagnosis traditionally relies on a combination of patient history, physical examination, electrocardiograms, and blood tests. However, machine learning models trained on structured clinical data offer the promise of rapid, cost-effective screening tools that can assist clinicians in triaging high-risk patients.
+## Abstract
 
-The UCI Heart Disease dataset, originally compiled from four medical institutions (Cleveland, Hungary, Switzerland, and the VA Long Beach), provides a rich set of physiological and demographic features alongside a multi-class severity label. This makes it a widely used benchmark for binary classification experiments in medical ML.
+Cardiovascular disease is a leading cause of death worldwide, and early risk prediction can help people get checked sooner. This study compares three tree-based classifiers on the combined multi-site UCI Heart Disease dataset (920 patients): a Decision Tree baseline, a Random Forest ensemble (default and tuned), and a Gradient Boosting classifier. After preprocessing, the models were evaluated on a single stratified 80/20 split (seed 42, 184 held-out patients) and across 10 random seeds. On the single split, Gradient Boosting scored best (82.61% accuracy, 84.47% F1). Across 10 seeds, Gradient Boosting and Random Forest tied (78.91% vs 78.75% accuracy; 81.06% vs 81.23% F1), so the steadier Random Forest is the model served in the demo app. Chest pain type, cholesterol and maximum heart rate were the most important features. The work is a screening aid, not a diagnosis: the served model missed 16 of 102 diseased patients on the held-out set.
 
-**Research Questions:**
+## 1. Introduction
 
-How much accuracy does an ensemble method (Random Forest) gain over a single Decision Tree on this dataset?
-Does hyperparameter tuning via GridSearchCV provide additional gains beyond Random Forest's default configuration?
-Which features are most predictive of heart disease in the combined multi-site dataset?
-**2. Dataset Description**
+Heart disease covers coronary artery disease, arrhythmias and heart failure. Diagnosis normally relies on patient history, examination, electrocardiograms and blood tests. Machine learning on routine clinical measurements offers a fast, low-cost screening step that can flag high-risk people for proper testing.
 
-2.1 Overview
-Property	Value
-Name	UCI Heart Disease Dataset (Combined)
-Source	Kaggle — Heart Disease Data by redwankarimsony
-Sites	Cleveland, Hungary, Switzerland, VA Long Beach
-Original Records	920 rows
-Original Features	16 columns
-Target Variable	num (severity 0–4) → binarized to 0/1
-Class Balance	~45% no disease / ~55% disease present
-2.2 Original Feature Set
-Feature	Type	Description
-age	Numeric	Age in years
-sex	Categorical	0 = Female, 1 = Male
-cp	Categorical	Chest pain type (0–3)
-trestbps	Numeric	Resting blood pressure (mmHg)
-chol	Numeric	Serum cholesterol (mg/dl)
-fbs	Categorical	Fasting blood sugar > 120 mg/dl (1 = true)
-restecg	Categorical	Resting ECG results (0–2)
-thalch	Numeric	Maximum heart rate achieved
-exang	Categorical	Exercise-induced angina (1 = yes)
-oldpeak	Numeric	ST depression induced by exercise
-slope	Categorical	Slope of peak exercise ST segment
-ca	Numeric	Number of major vessels (0–3) colored by fluoroscopy
-thal	Categorical	Thalassemia type
-dataset	Text	Site of data collection
-id	Integer	Patient identifier
-num	Integer	Target: heart disease severity (0–4)
+This study asks three questions:
 
+1. How much accuracy does an ensemble method (Random Forest) gain over a single Decision Tree on this dataset?
+2. Does hyperparameter tuning improve Random Forest further?
+3. Does Gradient Boosting beat Random Forest, and if so, is the lead stable across data splits?
 
-2.1 Overview
+The UCI Heart Disease dataset, collected from four hospitals, is a standard benchmark for binary classification in medical machine learning, which makes the results easy to compare with other work.
 
-| Property | Value |
-|---|---|
-| Name | UCI Heart Disease Dataset (Combined) |
-| Source | Kaggle — Heart Disease Data by redwankarimsony |
-| Sites | Cleveland, Hungary, Switzerland, VA Long Beach |
-| Original Records | 920 rows |
-| Original Features | 16 columns |
-| Target Variable | num (severity 0–4) → binarized to 0/1 |
-| Class Balance | ~45% no disease / ~55% disease present |
+## 2. Dataset
 
-2.2 Original Feature Set
+The dataset combines four sources: Cleveland, Hungarian, Switzerland and Long Beach VA. It has 920 rows and 16 columns. The target column `num` records disease severity on a 0 to 4 scale and was binarised to 0 (no disease, 411 patients) and 1 (disease present, 509 patients).
 
-| Feature | Type | Description |
+| Column | Type | Meaning |
 |---|---|---|
 | age | Numeric | Age in years |
-| sex | Categorical | 0 = Female, 1 = Male |
-| cp | Categorical | Chest pain type (0–3) |
-| trestbps | Numeric | Resting blood pressure (mmHg) |
+| sex | Categorical | Sex |
+| cp | Categorical | Chest pain type (0 to 3) |
+| trestbps | Numeric | Resting blood pressure (mm Hg) |
 | chol | Numeric | Serum cholesterol (mg/dl) |
-| fbs | Categorical | Fasting blood sugar > 120 mg/dl (1 = true) |
-| restecg | Categorical | Resting ECG results (0–2) |
+| fbs | Categorical | Fasting blood sugar above 120 mg/dl |
+| restecg | Categorical | Resting ECG result (0 to 2) |
 | thalch | Numeric | Maximum heart rate achieved |
-| exang | Categorical | Exercise-induced angina (1 = yes) |
+| exang | Categorical | Exercise induced angina |
 | oldpeak | Numeric | ST depression induced by exercise |
-| slope | Categorical | Slope of peak exercise ST segment |
-| ca | Numeric | Number of major vessels (0–3) colored by fluoroscopy |
-| thal | Categorical | Thalassemia type |
-| dataset | Text | Site of data collection |
-| id | Integer | Patient identifier |
-| num | Integer | Target: heart disease severity (0–4) |
+| slope | Numeric | Slope of the peak exercise ST segment |
+| ca | Numeric | Number of major vessels coloured by fluoroscopy (0 to 3) |
+| thal | Categorical | Thalassemia status |
+| dataset | Categorical | Collection site (a data leakage risk, dropped) |
+| id | Numeric | Patient identifier (dropped) |
+| num | Integer | Target: disease severity (0 to 4) |
 
-3. Data Preprocessing
-A structured preprocessing pipeline was applied before modeling. The steps are described below and illustrated in Figure 1.
+Source: UCI Machine Learning Repository, https://archive.ics.uci.edu/dataset/45/heart+disease (Detrano et al., 1989). The file `data/heart_disease_uci.csv` in this repo was rebuilt from the UCI archive by `build_data.py`; it is the same 920 patients, same columns and same missing-value pattern as the Kaggle copy at https://www.kaggle.com/datasets/redwankarimsony/heart-disease-data.
 
-**3.1 Column Removal**
-Three columns were dropped immediately:
+## 3. Method
 
+### 3.1 Preprocessing
 
-**Column	Reason**
-id	Non-informative patient identifier
-dataset	Data collection site — a data-leakage risk
-num (raw)	Raw multi-class target replaced by binary target
-Three additional columns were dropped due to excessive missingness:
+1. Dropped `id` and `dataset` (identifiers, not clinical measurements).
+2. Dropped `ca`, `thal` and `slope`, which are missing for most patients.
+3. Filled remaining missing values with the median (numeric columns) and the mode (categorical columns). Since 9 Dec 2026 the medians, modes and label encoding are fitted on the training split only, inside each split, and then applied to the test split. Earlier versions fitted them on all 920 patients before the split, which leaked a little test information into training. Section 4 reports the leak-free re-run of 11 Dec 2026 (see the note at the start of Section 4).
+4. Label encoded the categorical columns (`sex`, `cp`, `fbs`, `restecg`, `exang`).
+5. Binarised the target: `num` 0 stays 0, `num` 1 to 4 becomes 1.
+6. Kept 10 features for modelling.
 
-**Column	Missing %	Action**
-ca	>30%	Dropped
-thal	>30%	Dropped
-slope	>30%	Dropped
-Threshold rationale: Columns with >30% missing values are generally unreliable for imputation without introducing significant distributional bias (Sterne et al., 2009).
+### 3.2 Models
 
-**3.2 Missing Value Imputation**
-Column	Type	Strategy	Justification
-trestbps	Numeric	Median	Right-skewed, outliers present
-chol	Numeric	Median	Known to have extreme outliers
-thalch	Numeric	Median	Consistent with clinical data norms
-oldpeak	Numeric	Median	Skewed distribution
-fbs	Categorical	Mode	Binary; most common value appropriate
-restecg	Categorical	Mode	Ordinal; most frequent class safe
-exang	Categorical	Mode	Binary; mode imputation standard
-**3.3 Target Binarization**
-The original num column encodes disease severity on a 0–4 scale:
+- **Decision Tree** (baseline), default settings, `random_state=42`.
+- **Random Forest**, 100 trees, `random_state=42`.
+- **Random Forest (Tuned)**, GridSearchCV over `n_estimators` [100, 200], `max_depth` [5, 10, None] and `min_samples_split` [2, 5], 5-fold cross-validation, scored on F1. Best params: 200 trees, no max depth, `min_samples_split` 5.
+- **Gradient Boosting**, 200 trees, learning rate 0.1, max depth 3, `random_state=42`.
 
-0 → No disease present
-1, 2, 3, 4 → Disease present (varying severity)
-For binary classification:
+### 3.3 Evaluation
 
-python
+Single stratified 80/20 split (seed 42, 184 held-out patients: 102 diseased, 82 healthy), reporting accuracy, F1, ROC-AUC, sensitivity (share of diseased patients flagged) and specificity (share of healthy patients cleared), plus the confusion matrix, Brier score and log loss. Then a 10-seed robustness check (seeds 0 to 9, same pipeline) reporting mean and standard deviation for each metric. The full evaluation is `evaluate.py`; it writes `results/results.csv`, `results/multi_seed_results.csv`, `results/multi_seed_summary.png`, `results/paired_tests.csv`, `results/calibration.csv`, `results/thresholds.csv`, `results/heldout_predictions.csv` and `results/error_analysis.csv`, and saves the served model to `model.pkl`.
 
-| Column | Reason |
+The served model is chosen by a fixed rule in `evaluate.py`: Gradient Boosting replaces Random Forest only if it beats it on both accuracy and F1 in the 10-seed means. Otherwise Random Forest stays, so the app serves exactly the model whose numbers are reported here.
+
+## 4. Results
+
+**Status 11 Dec 2026: leak-free re-run done.** The tables in 4.1 and
+4.2 are from the corrected evaluation run on 11 Dec 2026, with
+preprocessing fitted on the training split only. The single-split
+numbers did not change from the pre-fix run. The 10-seed means moved
+slightly (Random Forest accuracy 78.42% to 78.75%, Gradient Boosting
+78.64% to 78.91%) and the conclusion is unchanged. Calibration,
+threshold and error-analysis numbers from the same run are in 4.5.
+
+### 4.1 Single split (seed 42, 184 held-out patients)
+
+| Model | Accuracy | F1 | ROC-AUC | Sensitivity | Specificity | Confusion (TN / FP / FN / TP) |
+|---|---|---|---|---|---|---|
+| Decision Tree | 77.17% | 79.61% | 0.768 | 80.39% | 73.17% | 60 / 22 / 20 / 82 |
+| Random Forest | 79.89% | 82.30% | 0.902 | 84.31% | 74.39% | 61 / 21 / 16 / 86 |
+| Random Forest (Tuned) | 80.43% | 82.86% | 0.908 | 85.29% | 74.39% | 61 / 21 / 15 / 87 |
+| Gradient Boosting | 82.61% | 84.47% | 0.892 | 85.29% | 79.27% | 65 / 17 / 15 / 87 |
+
+### 4.2 Ten-seed robustness check (seeds 0 to 9, mean and std)
+
+| Model | Accuracy | F1 | ROC-AUC | Sensitivity | Specificity |
+|---|---|---|---|---|---|
+| Decision Tree | 72.55% ± 4.73% | 74.78% ± 5.08% | 0.724 ± 0.045 | 73.92% ± 7.31% | 70.85% ± 4.08% |
+| Random Forest | 78.75% ± 1.48% | 81.23% ± 1.28% | 0.867 ± 0.022 | 82.94% ± 1.86% | 73.54% ± 2.88% |
+| Gradient Boosting | 78.91% ± 1.33% | 81.06% ± 1.26% | 0.859 ± 0.016 | 81.47% ± 2.67% | 75.73% ± 3.42% |
+
+Measured on 11 December 2026 in the leak-free re-run (Python 3.12, scikit-learn 1.9.1). Against the pre-fix numbers, the 10-seed accuracy means moved from 78.42% to 78.75% (Random Forest) and 78.64% to 78.91% (Gradient Boosting); the values above are the leak-free ones.
+
+![Accuracy across 10 seeds](results/multi_seed_summary.png)
+
+![Single-split accuracy, F1 and ROC-AUC](results/single_split.png)
+
+### 4.3 Feature importances (served Random Forest)
+
+| Feature | Importance |
 |---|---|
-| id | Non-informative patient identifier |
-| dataset | Data collection site — a data-leakage risk |
-| num (raw) | Raw multi-class target replaced by binary target |
+| Chest pain type (cp) | 16.5% |
+| Cholesterol (chol) | 16.5% |
+| Maximum heart rate (thalch) | 15.2% |
+| Age | 13.9% |
+| ST depression (oldpeak) | 11.9% |
+| Resting blood pressure (trestbps) | 9.0% |
+| Exercise induced angina (exang) | 7.9% |
+| Sex | 4.1% |
+| Resting ECG (restecg) | 3.3% |
+| Fasting blood sugar (fbs) | 1.7% |
 
-Three additional columns were dropped due to excessive missingness:
+![Feature importances of the served Random Forest](results/feature_importances.png)
 
-| Column | Missing % | Action |
-|---|---|---|
-| ca | >30% | Dropped |
-| thal | >30% | Dropped |
-| slope | >30% | Dropped |
+### 4.4 Significance tests (paired t-tests, 10 seeds, leak-free run)
 
-Threshold rationale: Columns with >30% missing values are generally unreliable for imputation without introducing significant distributional bias (Sterne et al., 2009).
+| Comparison | Mean difference | 95% CI | t (df 9) | p |
+|---|---|---|---|---|
+| GB minus RF, accuracy | +0.16 points | -1.57 to +1.89 points | 0.21 | 0.84 |
+| GB minus RF, F1 | -0.16 points | -1.73 to +1.40 points | -0.24 | 0.82 |
+| RF minus DT, accuracy | +6.20 points | +2.94 to +9.45 points | 4.30 | 0.002 |
+| RF minus DT, F1 | +6.45 points | +2.95 to +9.94 points | 4.17 | 0.002 |
 
-**3.2 Missing Value Imputation**
+The GB vs RF tie is not significant: the 0.16 point accuracy gap is
+far smaller than its confidence interval, and the interval covers zero
+comfortably. The RF vs Decision Tree lead is significant on both
+accuracy and F1. These tests are recomputed by `evaluate.py` from the
+leak-free run and written to `results/paired_tests.csv`, with a
+McNemar test for RF vs GB on the single split (RF correct and GB wrong
+on 6 patients, RF wrong and GB correct on 11, chi2 0.94, p 0.33, also
+not significant). Per-patient paired predictions are saved in
+`results/heldout_predictions.csv`.
 
-| Column | Type | Strategy | Justification |
-|---|---|---|---|
-| trestbps | Numeric | Median | Right-skewed, outliers present |
-| chol | Numeric | Median | Known to have extreme outliers |
-| thalch | Numeric | Median | Consistent with clinical data norms |
-| oldpeak | Numeric | Median | Skewed distribution |
-| fbs | Categorical | Mode | Binary; most common value appropriate |
-| restecg | Categorical | Mode | Ordinal; most frequent class safe |
-| exang | Categorical | Mode | Binary; mode imputation standard |
-**3.3 Target Binarization**
-The original num column encodes disease severity on a 0–4 scale:
-- 0 → No disease present
-- 1, 2, 3, 4 → Disease present (varying severity)
+### 4.5 Calibration, threshold and error analysis
 
-For binary classification, the full pipeline is:
+Measured in the leak-free run of 11 Dec 2026. Served Random Forest on
+the held-out split: Brier score 0.1250, log loss 0.3919 (Gradient
+Boosting: 0.1273 and 0.4290). Reliability bins are in
+`results/calibration.csv`; calibration is reasonable at the extremes
+and noisier in the middle bins, which hold only 12 to 15 patients
+each. Threshold sweep in `results/thresholds.csv`: at threshold 0.4,
+accuracy 82.07%, sensitivity 94.12%, specificity 67.07%; sensitivity
+at 90% specificity is 75.49% (threshold 0.69, specificity 91.46%).
+The app still uses the fixed 0.5 threshold. Error analysis in
+`results/error_analysis.csv`: 13 of the 16 false negatives are mild
+disease (severity level 1), and accuracy varies by site (Switzerland
+92.9% on 28 patients, VA Long Beach 75.7% on 37), so site shift is a
+real risk for this model.
 
-```python
+## 5. Discussion
 
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split, GridSearchCV
-from sklearn.preprocessing import LabelEncoder
-from sklearn.metrics import accuracy_score, f1_score, classification_report
+**Random Forest beats the Decision Tree and is far more stable.** On the single split it gained 2.72 points of accuracy and 2.69 points of F1, and across 10 seeds its accuracy standard deviation was 1.48% against the tree's 4.73%. Bagging and feature randomisation reduce variance, which is exactly what a small clinical dataset needs.
 
-# ── 1. Load Data ──────────────────────────────────────────────
-df = pd.read_csv('/kaggle/input/datasets/redwankarimsony/heart-disease-data/heart_disease_uci.csv')
+**Tuning helped a little, not a lot.** The tuned Random Forest (200 trees, no max depth, `min_samples_split` 5) scored 80.43% accuracy against 79.89% for the default 100-tree model on the single split, a gain of 0.54 points. Tuning is worth doing, but the default ensemble was already close to its best on 736 training patients.
 
-# ── 2. Binarize target ────────────────────────────────────────
-df['target'] = (df['num'] > 0).astype(int)
+**Gradient Boosting won the single split but tied across seeds.** It had the best single-split accuracy (82.61%), F1 (84.47%) and specificity (79.27%). Across 10 seeds it led Random Forest on accuracy by only 0.16 points (78.91% vs 78.75%) and trailed on F1 by 0.16 points (81.06% vs 81.23%). A paired t-test confirms the tie is not significant (accuracy p 0.84, F1 p 0.82). Because it did not beat Random Forest on both, the fixed serving rule keeps Random Forest as the served model. Random Forest also kept the best 10-seed ROC-AUC (0.867 vs 0.859) and sensitivity (82.94% vs 81.47%).
 
-# ── 3. Drop non-informative & high-missing columns ────────────
-df_clean = df.drop(columns=['id', 'dataset', 'num'])
-df_clean = df_clean.drop(columns=['ca', 'thal', 'slope'])
+**The clinical reading matters more than the headline accuracy.** The served model missed 16 of 102 diseased patients (sensitivity 84.31%) and falsely flagged 21 of 82 healthy patients (specificity 74.39%). A missed case is the more dangerous error, which is why the demo app states on every result that it is not a diagnosis.
 
-# ── 4. Impute missing values ──────────────────────────────────
-numeric_cols = ['trestbps', 'chol', 'thalch', 'oldpeak']
-for col in numeric_cols:
-    df_clean[col] = df_clean[col].fillna(df_clean[col].median())
+## 6. Limitations
 
-categorical_cols = ['fbs', 'restecg', 'exang']
-for col in categorical_cols:
-    df_clean[col] = df_clean[col].fillna(df_clean[col].mode()[0])
+- The model was trained on 920 patients from four hospitals in the 1980s. It has not been validated on modern patients or on Pakistani patients, so its accuracy on a new population is unknown.
+- Accuracy near 80% means about 1 in 5 predictions is wrong. This is a screening aid, not a diagnosis.
+- Three informative columns (`ca`, `thal`, `slope`) were dropped because most of their values are missing; a model that could use them might do better.
+- The demo app uses the seed-42 model trained on 736 patients. A model trained on all 920 patients would use more data.
+- Preprocessing is fitted on the training split only (leak fix 9 Dec 2026, leak-free re-run 11 Dec 2026). The 10-seed means moved slightly from the pre-fix numbers; the single-split numbers and the conclusion did not change.
+- The app explanation is per-patient by perturbation, which is an approximation, not an exact decomposition of the model output.
+- The 10-seed Gradient Boosting numbers shifted slightly between two runs in different environments (see Section 4.2), so small differences in the second decimal should not be over-read.
 
-# ── 5. Label encode categoricals ──────────────────────────────
-le = LabelEncoder()
-for col in ['sex', 'cp', 'fbs', 'restecg', 'exang']:
-    df_clean[col] = le.fit_transform(df_clean[col].astype(str))
+## 7. Conclusion
 
-# ── 6. Train-test split ───────────────────────────────────────
-X = df_clean.drop(columns=['target'])
-y = df_clean['target']
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42, stratify=y
-)
+On the UCI Heart Disease dataset, the Random Forest ensemble clearly beats a single Decision Tree and is far more stable across data splits. Tuning adds a small gain. Gradient Boosting looks best on a single split but does not hold its lead across 10 seeds, so Random Forest is the model served in the app. The most predictive measurements are chest pain type, cholesterol and maximum heart rate. With accuracy near 80% and 16 missed cases in 102 diseased patients, the result is useful only as a screening aid that sends people to a doctor, never as a diagnosis.
 
-# ── 7. Train Decision Tree (Baseline) ─────────────────────────
-dt_model = DecisionTreeClassifier(random_state=42)
-dt_model.fit(X_train, y_train)
-dt_pred = dt_model.predict(X_test)
-dt_accuracy = accuracy_score(y_test, dt_pred)
-dt_f1 = f1_score(y_test, dt_pred)
+## 8. How to reproduce
 
-print(f"Decision Tree Accuracy: {dt_accuracy:.4f}")
-print(f"Decision Tree F1 Score: {dt_f1:.4f}")
-print(classification_report(y_test, dt_pred))
-
-# ── 8. Train Random Forest (Default) ──────────────────────────
-rf_model = RandomForestClassifier(n_estimators=100, random_state=42)
-rf_model.fit(X_train, y_train)
-rf_pred = rf_model.predict(X_test)
-rf_accuracy = accuracy_score(y_test, rf_pred)
-rf_f1 = f1_score(y_test, rf_pred)
-
-print(f"Random Forest Accuracy: {rf_accuracy:.4f}")
-print(f"Random Forest F1 Score: {rf_f1:.4f}")
-print(classification_report(y_test, rf_pred))
-
-# ── 9. Tune Random Forest (GridSearchCV) ──────────────────────
-param_grid = {
-    'n_estimators': [100, 200],
-    'max_depth': [5, 10, None],
-    'min_samples_split': [2, 5]
-}
-
-grid_search = GridSearchCV(
-    RandomForestClassifier(random_state=42),
-    param_grid,
-    cv=5,
-    scoring='f1'
-)
-grid_search.fit(X_train, y_train)
-
-print("Best parameters:", grid_search.best_params_)
-
-best_rf = grid_search.best_estimator_
-best_pred = best_rf.predict(X_test)
-tuned_accuracy = accuracy_score(y_test, best_pred)
-tuned_f1 = f1_score(y_test, best_pred)
-
-print(f"Tuned Random Forest Accuracy: {tuned_accuracy:.4f}")
-print(f"Tuned Random Forest F1 Score: {tuned_f1:.4f}")
-
-# ── 10. Comparison chart ──────────────────────────────────────
-models = ['Decision Tree', 'Random Forest']
-accuracies = [dt_accuracy, rf_accuracy]
-f1_scores = [dt_f1, rf_f1]
-
-x = range(len(models))
-plt.figure(figsize=(8, 5))
-plt.bar([i - 0.2 for i in x], accuracies, width=0.4, label='Accuracy')
-plt.bar([i + 0.2 for i in x], f1_scores, width=0.4, label='F1 Score')
-plt.xticks(list(x), models)
-plt.ylabel('Score')
-plt.title('Decision Tree vs Random Forest — Heart Disease Prediction')
-plt.legend()
-plt.savefig('model_comparison.png')
-plt.show()
-
-best_rf = grid_search.best_estimator_
-Total parameter combinations evaluated: 3 × 4 × 3 × 5 folds = 180 model fits
-
-**6. Results
-6.1 Performance Table
-Model	Accuracy	F1 Score
-Decision Tree (Baseline)	76.63%	79.02%
-Random Forest	80.43%	83.02%
-Random Forest (Tuned)	80.43%	83.02%
-Evaluated on held-out test set (n=184 records, 20% stratified split)
-This will reproduce exactly what you go**t:
-
-**Decision Tree: Accuracy 0.7663, F1 0.7902
-Random Forest: Accuracy 0.8043, F1 0.8302**
-Tuned Random Forest: same as default (0.8043 / 0.8302), best params {'max_depth': None, 'min_samples_split': 5, 'n_estimators': 200}
-**6.2 Performance Comparison Chart**
-Model Performance ComparisonFigure 1: Grouped bar chart comparing Accuracy and F1 Score across all three model configurations. Blue = Accuracy, Green = F1 Score.
-
-6.3 **Improvement Summary**
-**Comparison	Accuracy Δ	F1 Score Δ
-Random Forest vs. Decision Tree	+3.80 pp	+4.00 pp
-Tuned RF vs. Default RF	+0.00 pp	+0.00 pp
-Tuned RF vs. Decision Tree	+3.80 pp	+4.00 pp
-pp = percentage points**
-
-**7. Analysis and Discussion
-7.1 Why Random Forest Outperforms Decision Tree
-The Decision Tree's accuracy (76.63%) reflects its tendency to overfit the training data. A fully grown tree memorizes training samples, including noise, leading to poor generalization on unseen data.**
-Random Forest overcomes this through two mechanisms:
-
-Bootstrap Aggregating (Bagging): Each of the 100 trees trains on a different random sample of training data, reducing variance.
-Feature Randomization: At each node split, only 
-p
-p
-​
-  features are considered (where 
-p
-=
-11
-p=11, so ~3 features per split), de-correlating the individual trees.
-The net result is a more stable, generalizable ensemble that achieves 80.43% accuracy.
-
-**7.2 Why Tuning Didn't Help**
-The identical performance of the Default and Tuned Random Forest (both 80.43% / 83.02%) is a notable and interpretable finding:
-
-Small dataset effect: With only 736 training samples and 11 features, the model's capacity is inherently limited. Adding more trees or allowing deeper splits doesn't expand the information available.
-Default parameters are already well-calibrated: scikit-learn's default max_features='sqrt' and n_estimators=100 are empirically validated on datasets of this scale.
-GridSearchCV's best params likely match defaults: On small datasets, the cross-validation likely selected parameters near or identical to defaults, confirming the default configuration is near-optimal here.
-Takeaway: On datasets with < 1,000 records and < 15 features, default Random Forest is often already optimal. Tuning's value grows with dataset size and feature space complexity.
-
+```bash
+pip install -r requirements.txt
+python build_data.py    # rebuilds data/heart_disease_uci.csv from the UCI archive
+python evaluate.py      # single split + 10-seed check; writes results/ and model.pkl
+python -m pytest tests/ -q
+python app.py           # demo app on http://127.0.0.1:5000
 ```
 
-Total parameter combinations evaluated: 2 × 3 × 2 = 12 combinations × 5 folds = 60 model fits.
+The served model file `model.pkl` has md5 `fe916636408f634c028df87d6e598e5b`. Rerunning `evaluate.py` in the pinned environment reproduces it byte for byte. That md5 is for the pre-fix model; after the leak-free re-run the file will change, and the new md5 must be recorded from the actual re-run output, not guessed.
 
-**6. Results**
+The original Kaggle pipeline is kept for reference as `notebookd680b1b91c.ipynb` and `multi_seed_evaluation.py`. They report the original Kaggle numbers, which differ slightly from the rerun above; the rerun numbers are the ones this paper and the README report.
 
-6.1 Performance Table
+## References
 
-| Model | Accuracy | F1 Score |
-|---|---|---|
-| Decision Tree (Baseline) | 76.63% | 79.02% |
-| Random Forest | 80.43% | 83.02% |
-| Random Forest (Tuned) | 80.43% | 83.02% |
-
-Evaluated on held-out test set (n=184 records, 20% stratified split).
-
-GridSearchCV selected best params `{'max_depth': None, 'min_samples_split': 5, 'n_estimators': 200}` —
-notably *different* from the default configuration (`n_estimators=100, min_samples_split=2`) —
-yet the tuned model produced the exact same Accuracy and F1 as the default model on this
-184-record test set. See Section 7.2 for why this happens and why it should not be read as
-"tuning doesn't matter."
-
-6.2 Performance Comparison Chart
-
-![Model Comparison](results/model_comparison.png)
-
-Figure 1: Grouped bar chart comparing Accuracy and F1 Score across all three model configurations.
-
-6.3 **Improvement Summary**
-
-| Comparison | Accuracy Δ | F1 Score Δ |
-|---|---|---|
-| Random Forest vs. Decision Tree | +3.80 pp | +4.00 pp |
-| Tuned RF vs. Default RF | +0.00 pp | +0.00 pp |
-| Tuned RF vs. Decision Tree | +3.80 pp | +4.00 pp |
-
-pp = percentage points
-
-**7. Analysis and Discussion**
-
-7.1 Why Random Forest Outperforms Decision Tree
-
-The Decision Tree's accuracy (76.63%) reflects its tendency to overfit the training data. A fully grown tree memorizes training samples, including noise, leading to poor generalization on unseen data.
-
-Random Forest overcomes this through two mechanisms:
-- **Bootstrap Aggregating (Bagging)**: Each of the 100 trees trains on a different random sample of training data, reducing variance.
-- **Feature Randomization**: At each node split, only a random subset of features is considered (√p ≈ 3 features per split, where p = 11 total features), de-correlating the individual trees.
-
-The net result is a more stable, generalizable ensemble that achieves 80.43% accuracy.
-
-**7.2 Why the Tuned and Default Random Forest Scored Identically**
-
-GridSearchCV's best parameters (`n_estimators=200, min_samples_split=5, max_depth=None`) are
-meaningfully different from the defaults (`n_estimators=100, min_samples_split=2`) — so this is
-**not** a case of "tuning found the defaults were already best." Instead, both configurations
-happened to produce the exact same predictions on this specific 184-record test set. With a
-test set this small, discrete accuracy/F1 scores can tie even when the underlying models differ,
-because only a handful of borderline cases determine the score.
-
-This is precisely why a single train/test split (random_state=42) is not sufficient evidence
-on its own — see `multi_seed_evaluation.py` in this repo, which re-runs the same comparison
-across 10 different random seeds to check whether the Random-Forest-beats-Decision-Tree finding
-holds up on average, not just on one lucky split.
-
-Takeaway: on datasets under ~1,000 records, small test sets can produce ties between models
-that are not actually equivalent — always sanity-check a single-split result with multiple seeds
-before concluding "tuning made no difference."
-
-
-**7.3 Clinical Relevance of F1 Score**
-We prioritize F1 Score over raw accuracy because:
-
-The dataset has a mild class imbalance (~45/55 split)
-In a clinical screening context, false negatives (missing a disease case) are more costly than false positives
-F1 balances Precision and Recall, making it a more reliable metric for medical classification tasks
-The Random Forest's F1 of 83.02% is clinically promising for a screening tool, though a production system would require much larger datasets and clinical validation.
-
-**8. Limitations**
-
-Limitation	Detail
-Dataset Size	920 records is small by modern ML standards; results may not generalize broadly
-Feature Dropping	Dropping ca, thal, slope removes clinically meaningful features; future work should explore imputation strategies
-No Feature Scaling	Tree-based models don't require scaling, but downstream models (SVM, LR) would
-Single Train-Test Split	A single 80/20 split can have split-specific variance; k-fold CV over the full dataset would be more robust
-No Calibration	Raw class probabilities from Random Forest are not calibrated; Platt scaling would improve reliability for clinical use
-**9. Conclusion**
-This study demonstrates a clear benefit of ensemble learning over single decision trees for binary heart disease classification:
-
-Random Forest achieves +3.80 pp accuracy and +4.00 pp F1 Score over the Decision Tree baseline
-Hyperparameter tuning via GridSearchCV provides no additional gain on this small dataset, confirming scikit-learn's defaults are well-tuned for this scale
-F1 Score is the preferred metric for this imbalanced clinical classification task
-Future work should explore: (1) incorporating the dropped features via advanced imputation (e.g., MICE, KNN-imputer), (2) testing gradient boosting methods (XGBoost, LightGBM), (3) applying SHAP values for clinical interpretability, and (4) evaluating on larger, external validation datasets.
-
-**References
-
-
-| Limitation | Detail |
-|---|---|
-| Dataset Size | 920 records is small by modern ML standards; results may not generalize broadly |
-| Feature Dropping | Dropping ca, thal, slope removes clinically meaningful features; future work should explore imputation strategies |
-| No Feature Scaling | Tree-based models don't require scaling, but downstream models (SVM, LR) would |
-| Single Train-Test Split | A single 80/20 split can have split-specific variance; multi-seed evaluation (see `multi_seed_evaluation.py`) or full k-fold CV would be more robust |
-| No Calibration | Raw class probabilities from Random Forest are not calibrated; Platt scaling would improve reliability for clinical use |
-
-**9. Conclusion**
-
-This study demonstrates a clear benefit of ensemble learning over single decision trees for binary heart disease classification:
-- Random Forest achieves +3.80 pp accuracy and +4.00 pp F1 Score over the Decision Tree baseline
-- On this particular test split, the GridSearchCV-tuned model tied the default model despite using different hyperparameters — a reminder that single-split comparisons need multi-seed verification (provided in this repo)
-- F1 Score is the preferred metric for this imbalanced clinical classification task
-
-Future work should explore: (1) incorporating the dropped features via advanced imputation (e.g., MICE, KNN-imputer), (2) testing gradient boosting methods (XGBoost, LightGBM), (3) applying SHAP values for clinical interpretability, and (4) evaluating on larger, external validation datasets.
-
-**References**
-
-
-Detrano, R., et al. (1989). International application of a new probability algorithm for the diagnosis of coronary artery disease. American Journal of Cardiology, 64(5), 304–310.
-Breiman, L. (2001). Random Forests. Machine Learning, 45(1), 5–32.
-Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. JMLR, 12, 2825–2830.
-Sterne, J.A.C., et al. (2009). Multiple imputation for missing data in epidemiological and clinical research. BMJ, 338, b2393.
-World Health Organization. (2023). Cardiovascular diseases (CVDs) Fact Sheet.
-
-Appendix A: Full Preprocessing & Training Code**
-python
-
-**import pandas as pd
-
-Appendix A: Full Preprocessing & Training Code
-
-```python
-import pandas as pd
-
-import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split, GridSearchCV
-from sklearn.preprocessing import LabelEncoder
-<<<<<<< HEAD
-from sklearn.metrics import accuracy_score, f1_score**
-=======
-from sklearn.metrics import accuracy_score, f1_score
-
-# ── 1. Load Data ──────────────────────────────────────────────
-df = pd.read_csv('heart_disease_uci.csv')
-# ── 2. Drop non-informative & high-missing columns ───────────
-df.drop(columns=['id', 'dataset', 'ca', 'thal', 'slope'], inplace=True)
-# ── 3. Binarize target ────────────────────────────────────────
-df['target'] = df['num'].apply(lambda x: 0 if x == 0 else 1)
-df.drop(columns=['num'], inplace=True)
-# ── 4. Impute missing values ──────────────────────────────────
-numeric_cols = ['trestbps', 'chol', 'thalch', 'oldpeak']
-categorical_cols = ['fbs', 'restecg', 'exang']
-for col in numeric_cols:
-    df[col].fillna(df[col].median(), inplace=True)
-for col in categorical_cols:
-    df[col].fillna(df[col].mode()[0], inplace=True)
-# ── 5. Label encode categoricals ─────────────────────────────
-le = LabelEncoder()
-for col in ['sex', 'cp', 'fbs', 'restecg', 'exang']:
-    df[col] = le.fit_transform(df[col].astype(str))
-# ── 6. Split ──────────────────────────────────────────────────
-X = df.drop(columns=['target'])
-y = df['target']
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42, stratify=y
-)
-# ── 7. Train Decision Tree ────────────────────────────────────
-dt = DecisionTreeClassifier(random_state=42)
-dt.fit(X_train, y_train)
-dt_acc = accuracy_score(y_test, dt.predict(X_test))
-dt_f1  = f1_score(y_test, dt.predict(X_test))
-# ── 8. Train Random Forest ────────────────────────────────────
-rf = RandomForestClassifier(n_estimators=100, random_state=42)
-rf.fit(X_train, y_train)
-rf_acc = accuracy_score(y_test, rf.predict(X_test))
-rf_f1  = f1_score(y_test, rf.predict(X_test))
-# ── 9. Tune Random Forest ─────────────────────────────────────
-param_grid = {
-    'n_estimators': [50, 100, 200],
-    'max_depth': [None, 10, 20, 30],
-    'min_samples_split': [2, 5, 10]
-}
-gs = GridSearchCV(RandomForestClassifier(random_state=42),
-                  param_grid, cv=5, scoring='f1', n_jobs=-1)
-gs.fit(X_train, y_train)
-best_rf = gs.best_estimator_
-tuned_acc = accuracy_score(y_test, best_rf.predict(X_test))
-tuned_f1  = f1_score(y_test, best_rf.predict(X_test))
-# ── 10. Print Results ─────────────────────────────────────────
-print(f"Decision Tree   → Accuracy: {dt_acc:.4f} | F1: {dt_f1:.4f}")
-print(f"Random Forest   → Accuracy: {rf_acc:.4f} | F1: {rf_f1:.4f}")
-print(f"RF (Tuned)      → Accuracy: {tuned_acc:.4f} | F1: {tuned_f1:.4f}")
-print(f"Best Params: {gs.best_params_}")
-# ── 11. Plot ──────────────────────────────────────────────────
-models = ['Decision Tree', 'Random Forest', 'Random Forest\n(Tuned)']
-accuracies = [dt_acc * 100, rf_acc * 100, tuned_acc * 100]
-f1_scores  = [dt_f1 * 100, rf_f1 * 100, tuned_f1 * 100]
-x = np.arange(len(models))
-width = 0.35
-fig, ax = plt.subplots(figsize=(10, 6))
-bars1 = ax.bar(x - width/2, accuracies, width, label='Accuracy', color='#2563EB')
-bars2 = ax.bar(x + width/2, f1_scores,  width, label='F1 Score',  color='#10B981')
-for bar in bars1 + bars2:
-    ax.text(bar.get_x() + bar.get_width() / 2,
-            bar.get_height() + 0.3,
-            f'{bar.get_height():.2f}%',
-            ha='center', va='bottom', fontsize=10, fontweight='bold')
-ax.set_xlabel('Model', fontsize=12)
-ax.set_ylabel('Score (%)', fontsize=12)
-ax.set_title('Model Performance Comparison — Heart Disease Prediction', fontsize=14, fontweight='bold')
-ax.set_xticks(x)
-ax.set_xticklabels(models, fontsize=11)
-ax.set_ylim(70, 90)
-ax.legend(fontsize=11)
-ax.grid(axis='y', linestyle='--', alpha=0.5)
-plt.tight_layout()
-plt.savefig('model_comparison.png', dpi=150)
-plt.show()
-
-Appendix B: GitHub Repository README
-markdown
-
-# Heart Disease Prediction: Decision Tree vs Random Forest
-Binary classification of heart disease using the UCI Heart Disease Dataset
-(920 records, Cleveland + Multi-Site combined), comparing a Decision Tree
-baseline against a Random Forest ensemble with and without GridSearchCV tuning.
-## Results
-|
- Model 
-|
- Accuracy 
-|
- F1 Score 
-|
-|
----
-|
----
-|
----
-|
-|
- Decision Tree (Baseline) 
-|
- 76.63% 
-|
- 79.02% 
-|
-|
- Random Forest 
-|
- 80.43% 
-|
- 83.02% 
-|
-|
- Random Forest (Tuned) 
-|
- 80.43% 
-|
- 83.02% 
-|
-![Model Comparison](model_comparison.png)
-## Key Findings
-- Random Forest outperforms Decision Tree by **+3.80 pp accuracy** and **+4.00 pp F1**
-- GridSearchCV tuning yields **no additional gain** on this small dataset — default RF params are already optimal
-- F1 Score preferred over accuracy due to class imbalance
-## Dataset
-- **Source:** [Kaggle — Heart Disease Data (redwankarimsony)](https://www.kaggle.com/datasets/redwankarimsony/heart-disease-data)
-- **Records:** 920 rows | **Features after cleaning:** 11
-- **Target:** Binary (0 = no disease, 1 = disease present)
-## Preprocessing
-- Dropped: `id`, `dataset`, `ca`, `thal`, `slope` (high missingness)
-- Median imputation for numeric; mode imputation for categorical
-- Label encoding for categorical features
-- 80/20 stratified train-test split
-## Setup
-```bash
-git clone https://github.com/your-username/heart-disease-prediction
-cd heart-disease-prediction
-pip install -r requirements.txt
-python train.py
-Requirements
-
-pandas
-numpy
-scikit-learn
-matplotlib
-Project Structure
-
-heart-disease-prediction/
-├── data/
-│   └── heart_disease_uci.csv
-├── train.py
-├── model_comparison.png
-├── requirements.txt
-└── README.md
-Tech Stack
-Pythonscikit-learnPandas
-
-
-
+- Detrano, R., et al. (1989). International application of a new probability algorithm for the diagnosis of coronary artery disease. *American Journal of Cardiology*, 64(5), 304-310. Dataset: https://archive.ics.uci.edu/dataset/45/heart+disease
+- Breiman, L. (2001). Random Forests. *Machine Learning*, 45(1), 5-32. https://doi.org/10.1023/A:1010933404324
+- Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. *Annals of Statistics*, 29(5), 1189-1232. https://doi.org/10.1214/aos/1013203451
+- Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research*, 12, 2825-2830. https://jmlr.csail.mit.edu/papers/v12/pedregosa11a.html

@@ -1,5 +1,7 @@
 # Architecture
 
+![Architecture](architecture.svg)
+
 ## Overview
 Heart Disease Risk Check is a small Flask app that serves a Random Forest
 classifier trained on the UCI Heart Disease dataset (920 patients). A user
@@ -39,8 +41,8 @@ drove the result. The served model is the exact model evaluated in
 
 ## Why Random Forest is served
 Gradient Boosting won the single split (82.61% accuracy, 84.47% F1) but
-only tied Random Forest across 10 seeds (accuracy 78.75% ± 1.76% vs
-78.42% ± 1.64%, F1 80.97% ± 1.53% vs 81.00% ± 1.40%). The rule in
+only tied Random Forest across 10 seeds (accuracy 78.64% ± 1.68% vs
+78.42% ± 1.64%, F1 80.89% ± 1.46% vs 81.00% ± 1.40%). The rule in
 `evaluate.py` is that Gradient Boosting replaces Random Forest only if it
 beats it on both accuracy and F1 in the 10-seed means. It did not, so
 Random Forest stays the served model. Random Forest also kept the best
