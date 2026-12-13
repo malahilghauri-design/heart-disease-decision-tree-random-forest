@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Heart Disease Risk Check: Decision Tree vs Random Forest vs Gradient Boosting"
+abstract: "Classifier comparison on 920 UCI heart disease patients with 10-seed stability results."
+authors:
+  - family-names: Ghauri
+    given-names: Malahil
+    affiliation: "The Islamia University of Bahawalpur"
+date-released: 2026-12-12
+license: MIT

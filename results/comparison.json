@@ -1,0 +1,100 @@
+{
+  "patients": 920,
+  "features": 10,
+  "seed42_held_out": 184,
+  "seed42": {
+    "B0 Decision Tree": {
+      "accuracy": 0.7717,
+      "f1": 0.7961,
+      "roc_auc": 0.7678,
+      "sensitivity": 0.8039,
+      "specificity": 0.7317,
+      "tn": 60,
+      "fp": 22,
+      "fn": 20,
+      "tp": 82
+    },
+    "P1 Random Forest": {
+      "accuracy": 0.7989,
+      "f1": 0.823,
+      "roc_auc": 0.9021,
+      "sensitivity": 0.8431,
+      "specificity": 0.7439,
+      "tn": 61,
+      "fp": 21,
+      "fn": 16,
+      "tp": 86
+    },
+    "P2 Gradient Boosting": {
+      "accuracy": 0.8261,
+      "f1": 0.8447,
+      "roc_auc": 0.89,
+      "sensitivity": 0.8529,
+      "specificity": 0.7927,
+      "tn": 65,
+      "fp": 17,
+      "fn": 15,
+      "tp": 87
+    },
+    "P3 tuned Random Forest": {
+      "accuracy": 0.8043,
+      "f1": 0.8286,
+      "roc_auc": 0.9079,
+      "sensitivity": 0.8529,
+      "specificity": 0.7439,
+      "tn": 61,
+      "fp": 21,
+      "fn": 15,
+      "tp": 87
+    }
+  },
+  "tuned_best_params": {
+    "max_depth": "None",
+    "min_samples_split": "5",
+    "n_estimators": "200"
+  },
+  "ten_seed_summary": [
+    {
+      "condition": "B0 Decision Tree",
+      "seeds": 10,
+      "accuracy_mean": 0.7255,
+      "accuracy_std": 0.0535,
+      "f1_mean": 0.7493,
+      "f1_std": 0.0571,
+      "roc_auc_mean": 0.7229,
+      "roc_auc_std": 0.0506,
+      "sensitivity_mean": 0.7471,
+      "sensitivity_std": 0.085,
+      "specificity_mean": 0.6988,
+      "specificity_std": 0.0464
+    },
+    {
+      "condition": "P1 Random Forest",
+      "seeds": 10,
+      "accuracy_mean": 0.7842,
+      "accuracy_std": 0.0164,
+      "f1_mean": 0.8099,
+      "f1_std": 0.014,
+      "roc_auc_mean": 0.8667,
+      "roc_auc_std": 0.0213,
+      "sensitivity_mean": 0.8294,
+      "sensitivity_std": 0.0223,
+      "specificity_mean": 0.728,
+      "specificity_std": 0.0359
+    },
+    {
+      "condition": "P2 Gradient Boosting",
+      "seeds": 10,
+      "accuracy_mean": 0.787,
+      "accuracy_std": 0.0168,
+      "f1_mean": 0.8093,
+      "f1_std": 0.0147,
+      "roc_auc_mean": 0.8569,
+      "roc_auc_std": 0.0201,
+      "sensitivity_mean": 0.8157,
+      "sensitivity_std": 0.0239,
+      "specificity_mean": 0.7512,
+      "specificity_std": 0.0369
+    }
+  ]
+}
