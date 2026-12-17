@@ -81,3 +81,6 @@ pytest
 - Three columns (`ca`, `thal`, `slope`) were dropped because most values
   are missing.
 - The demo model was trained on 736 patients only (the 80% train split).
+
+## Documentation pass 17 Dec 2026
+Heart disease: Gradient Boosting 78.70%, Random Forest 78.42%, Decision Tree 72.55%, UCI 920 patients.
